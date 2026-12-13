@@ -36,7 +36,7 @@ XPLANE_DIR = os.path.join(os.environ.get("ProgramFiles(x86)") or r"C:\Program Fi
     os.path.join(os.path.expanduser("~"), ".steam", "steam", "steamapps", "common", "X-Plane 12")   # else xplink.detect
 import pilot  # noqa: E402  (who flies, where the files go)
 PILOT = pilot.Pilot(os.path.join(DATA_DIR, "pilot.json"), os.path.join(HERE, "pilot.local.json"), DATA_DIR)
-VERSION = "3.1.0"
+VERSION = "1.0.0"
 CRASH_DIR = PILOT.crash_dir()                               # crash_watch.py writes only here
 # "Start from where I am": on the ground within POS_RADIUS_NM of a network station, that
 # station becomes the departure. False = old behaviour (the aircraft position is never read).
@@ -1496,7 +1496,7 @@ def sb_fetch(url):
     t = urllib.parse.urlparse(url)
     if t.scheme != "https" or t.hostname not in ALLOWED:
         raise ValueError("Only SimBrief is allowed")
-    req = urllib.request.Request(url, headers={"User-Agent": "Dispatcher/3.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Dispatcher/1.0"})
     try:
         with SB_OPENER.open(req, timeout=20) as r:
             return r.status, r.read(), r.headers

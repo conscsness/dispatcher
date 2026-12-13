@@ -3,8 +3,8 @@ is there. Nothing is installed without a click. On Windows the click downloads t
 releases, checks its SHA-256 against the file read before, and starts it; on Linux it opens the release page.
 
 update.json (in the repository, branch main):
-  {"version": "3.2.0", "notes": "one line", "page": "https://github.com/<owner>/<repo>/releases/tag/v3.2.0",
-   "windows": {"url": "https://github.com/<owner>/<repo>/releases/download/v3.2.0/Dispatcher-3.2.0-Setup.exe", "sha256": "..."}}
+  {"version": "1.1.0", "notes": "one line", "page": "https://github.com/<owner>/<repo>/releases/tag/v1.1.0",
+   "windows": {"url": "https://github.com/<owner>/<repo>/releases/download/v1.1.0/Dispatcher-1.1.0-Setup.exe", "sha256": "..."}}
 """
 import hashlib, json, os, re, threading, time, urllib.request
 

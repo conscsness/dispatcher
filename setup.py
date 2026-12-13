@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plat, xplink  # noqa: E402
 
-NAME, VERSION = "Dispatcher", "3.1.0"
+NAME, VERSION = "Dispatcher", "1.0.0"
 KEY = os.environ.get("ACD_SETUP_KEY") or r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Dispatcher"   # tests use another
 MARK = "installed-by-setup.txt"                        # only a folder with this file is ever removed
 MODULES = ["Dispatcher.pyw", "acars.py", "crash_watch.py", "doctor.py", "integrations.py", "oans.py", "pilot.py", "plat.py", "pluglink.py",

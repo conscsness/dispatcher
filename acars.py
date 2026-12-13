@@ -825,7 +825,7 @@ class Acars:
         body = urllib.parse.urlencode({"logon": code, "from": frm or STATION, "to": to,
                                        "type": typ, "packet": packet}).encode()
         req = urllib.request.Request(HOPPIE_URL, data=body, headers={
-            "User-Agent": "Dispatcher/3.0", "Content-Type": "application/x-www-form-urlencoded"})
+            "User-Agent": "Dispatcher/1.0", "Content-Type": "application/x-www-form-urlencoded"})
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
                 txt = r.read(65536).decode("latin-1", "replace").strip()

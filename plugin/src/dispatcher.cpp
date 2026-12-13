@@ -60,7 +60,7 @@ typedef int sock_t;
 #include "XPLMProcessing.h"
 #include "XPLMUtilities.h"
 
-#define ACD_VERSION "3.0.0"
+#define ACD_VERSION "1.0.0"
 #define ACD_PROTO "dispatcher-plugin/1"
 static const char *const WRITABLE[] = {"trafficglobal/user_parking"};   // the only dataref it ever writes
 static const float SAMPLE_S = 0.1f;        // single values

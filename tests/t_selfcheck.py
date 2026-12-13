@@ -34,10 +34,10 @@ os.makedirs(p); check("1 a folder in its place: default, nothing moved", (selfch
 r = os.path.join(TMP, "prog"); os.makedirs(os.path.join(r, "sub"))
 open(os.path.join(r, "a.py"), "w").write("a"); open(os.path.join(r, "sub", "b.js"), "w").write("b")
 check("2 working copy without manifest: not checked", selfcheck.verify(r), None)
-selfcheck.write_manifest(r, ["a.py", os.path.join("sub", "b.js")], "3.1.0")
-check("2 all good", selfcheck.verify(r), {"version": "3.1.0", "missing": [], "changed": []})
+selfcheck.write_manifest(r, ["a.py", os.path.join("sub", "b.js")], "1.0.0")
+check("2 all good", selfcheck.verify(r), {"version": "1.0.0", "missing": [], "changed": []})
 open(os.path.join(r, "a.py"), "w").write("A"); os.remove(os.path.join(r, "sub", "b.js"))
-check("2 changed and missing are named", selfcheck.verify(r), {"version": "3.1.0", "missing": ["sub/b.js"], "changed": ["a.py"]})
+check("2 changed and missing are named", selfcheck.verify(r), {"version": "1.0.0", "missing": ["sub/b.js"], "changed": ["a.py"]})
 
 # ── 3. the app: logbook data, X-Plane folder, plugin ──
 loader = importlib.machinery.SourceFileLoader("dispatcher", os.path.join(APP, "Dispatcher.pyw"))

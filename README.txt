@@ -1,4 +1,4 @@
-DISPATCHER 3.1 for X-Plane 12 (Windows and Linux)
+DISPATCHER 1.0 for X-Plane 12 (Windows and Linux)
 
 Dispatch releases, SimBrief filing, flight following, company messages and a
 logbook. It runs on this computer only. Not affiliated with any airline, and for
@@ -12,7 +12,7 @@ WHAT YOU NEED
 
 
 INSTALL ON WINDOWS
-1. Double-click Dispatcher-3.1.0-Setup.exe and click Install.
+1. Double-click Dispatcher-1.0.0-Setup.exe and click Install.
    If Windows shows "Windows protected your PC": this program is not signed.
    Click "More info", then "Run anyway", if you trust where you got it.
    (From the zip file instead: right-click it, "Extract All...", then

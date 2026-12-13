@@ -85,7 +85,7 @@ if b"not running" not in H.h_draw(): print(H.h_draw())
 check("2 without the app: says so in its window", b"Dispatcher is not running" in H.h_draw())
 plat.write_launch(app.DATA_DIR, sys.executable, os.path.join(TMP, "start me.py"), PORT)
 check("2 plugin finds the app by itself", frames(8, until=lambda: LINK.out is not None and LINK.hello.get("ver")))
-check("2 hello", (LINK.hello["ver"], LINK.hello["os"]), ("3.0.0", OS))
+check("2 hello", (LINK.hello["ver"], LINK.hello["os"]), ("1.0.0", OS))
 check("2 the menu is no flight: the app is told", bg(lambda: (LINK.read(P + "latitude"), LINK.flight)), (45.470600123, False))
 check("2 ... so no sample and no live position", bg(lambda: (app.FOLLOW.xp.sample(), app.FOLLOW.xp.state, app.xp_live()["state"])), (None, "no_flight", "no_flight"))
 X.XPluginReceiveMessage.argtypes = [C.c_int, C.c_int, C.c_void_p]

@@ -19,7 +19,7 @@ CAT1_CEIL_FT, CAT1_VIS_SM = 200, 0.5
 def fetch(kind, ids, timeout=15):
     """kind 'metar' or 'taf'; returns {icao: record}. Raises on network trouble."""
     q = urllib.parse.urlencode({"ids": ",".join(ids), "format": "json"})
-    req = urllib.request.Request(API + kind + "?" + q, headers={"User-Agent": "Dispatcher/3.0"})
+    req = urllib.request.Request(API + kind + "?" + q, headers={"User-Agent": "Dispatcher/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         body = r.read(400000)
     data = json.loads(body or b"[]") if body.strip() else []

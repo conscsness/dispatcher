@@ -1,5 +1,5 @@
 ; Dispatcher for X-Plane 12 - Windows installer (NSIS 3, Modern UI 2). Built by build_release.py:
-;   makensis -DVERSION=3.1.0 -DPKG=<folder with the Windows package> -DOUT=<Setup.exe> installer/Dispatcher.nsi
+;   makensis -DVERSION=1.0.0 -DPKG=<folder with the Windows package> -DOUT=<Setup.exe> installer/Dispatcher.nsi
 ; The installer only unpacks the package and starts its own setup.py (the same code as Install in the zip): that
 ; copies the program to %LOCALAPPDATA%\Programs\Dispatcher, makes the shortcuts and the entry in Settings > Apps.
 ; No administrator rights. X-Plane is found, and the plugin installed, by Dispatcher itself at its first start.

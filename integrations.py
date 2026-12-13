@@ -42,7 +42,7 @@ SI_BASE = "https://apipri.sayintentions.ai/sapi/"
 SI_FLIGHT_URL = "http://localhost:43117/flightJSON"
 VATSIM_STATUS = "https://status.vatsim.net/status.json"
 VATSIM_TTL_S = 60.0
-UA = "Dispatcher/3.1 (+X-Plane 12 dispatch; local)"
+UA = "Dispatcher/1.0 (+X-Plane 12 dispatch; local)"
 
 
 def _text(s, n):

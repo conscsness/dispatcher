@@ -116,7 +116,10 @@ check("4 the order runs from the program to the messages", [x["id"] for x in run
 FIXED = {"dir": ("dir", dict(dirOk=False, found="D:\\X")), "port": ("xp", dict(state="api_off", port=8099, otherPort=8086, plugin={"file": "absent", "on": True, "live": False})),
          "plugin_on": ("xp", dict(state="blocked", plugin={"file": "ok", "on": False, "live": False})), "plugin_put": ("plug", dict(state="not_running", plugin={"file": "absent", "on": True, "live": False})),
          "boardHold": ("time", dict(live={"gated": True})), "mcduTx": ("msg", dict(features={"mcduTx": False}, deskWhy="off")), "twoway": ("ask", dict(features={"twoway": False})),
-         "link": ("msg", dict(deskWhy="aircraft")), "callsign": ("msg", dict(callsignSrc="toliss", toliss=False)), "page_ofp": ("plan", dict(ofp="error")), "page_fms": ("fms", dict(fmsFile=None))}
+         "link": ("msg", dict(deskWhy="aircraft")), "callsign": ("msg", dict(callsignSrc="toliss", toliss=False)), "page_ofp": ("plan", dict(ofp="error")), "page_fms": ("fms", dict(fmsFile=None)),
+         "update": ("update", dict(win=True, update={"version": "9.0.0", "notes": "", "page": "p", "windows": {"url": "u", "sha256": "s"}}))}
+check("4 an update on Linux, or without an installer: the release page, no button", [(one("update", win=w, update=u)["fix"], "release page" in " ".join(one("update", win=w, update=u)["steps"]))
+      for w, u in ((False, {"version": "9.0.0", "page": "p", "windows": {"url": "u", "sha256": "s"}}), (True, {"version": "9.0.0", "page": "p", "windows": None}))], [(None, True), (None, True)])
 check("4 every change the program may make is offered where it helps", {k: (one(i, **f)["fix"] or {}).get("id") for k, (i, f) in FIXED.items()}, {k: k for k in doctor.FIXES})
 check("4 X-Plane running: the plugin is never offered as a click, the steps start with closing it", (one("plug", plugin={"file": "absent", "on": True, "live": False})["fix"], one("plug", plugin={"file": "absent", "on": True, "live": False})["steps"][0]), (None, "Close X-Plane."))
 check("4 before X-Plane starts nothing is called broken", doctor.first(run(state="not_running", icao="", version=None, plugin={"file": "ok", "on": True, "live": False}, callsign=None, online=None, depNm=None, weather=None)), None)

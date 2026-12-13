@@ -1,8 +1,14 @@
-# Dispatcher for X-Plane 12
+# Dispatcher for X-Plane 12 — Canadian edition
 
 An airline dispatch office on your desktop: dispatch releases, SimBrief filing, flight following (OUT/OFF/ON/IN),
 company messages to the MCDU over Hoppie's ACARS, a taxi map with X-Plane ATC's route, a route map on a globe and
-a logbook. Windows and Linux. Free, non-commercial, not affiliated with any airline. For flight simulation only.
+a logbook. Windows and Linux.
+
+**Canadian edition:** the flights are on a Canadian airline network (Canada, the United States and beyond), flown with
+the A330-300, A321, A321XLR and Dash 8-400.
+
+**Download:** [Releases](https://github.com/conscsness/dispatcher/releases/latest). Windows: `Dispatcher-…-Setup.exe`.
+Linux: the Linux zip, then `sh install.sh`. Free, non-commercial, not affiliated with any airline. For flight simulation only.
 
 Users: see [README.txt](README.txt). Other programs and plugins: see [INTEGRATION.md](INTEGRATION.md).
 

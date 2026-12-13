@@ -45,8 +45,11 @@ def folder(name):
     return out
 
 
-def links():
-    return [os.path.join(folder(n), NAME + ".lnk") for n in ("Desktop", "Programs")]
+PLACES = ("Desktop", "Programs")                       # Programs: the Start menu
+
+
+def links(places=PLACES):
+    return [os.path.join(folder(n), NAME + ".lnk") for n in places]
 
 
 # ── shortcuts (IShellLinkW / IPersistFile) ───────────────────────────────────
@@ -127,7 +130,7 @@ def register(where, pyw, size, icon):
             winreg.SetValueEx(k, n, 0, winreg.REG_DWORD, v)
 
 
-def install():
+def install(places=PLACES):
     gone = missing(HERE)
     package = os.path.isdir(os.path.join(HERE, "runtime"))
     if package:
@@ -136,6 +139,13 @@ def install():
     if gone:
         raise Stop("This copy is not complete: " + ", ".join(gone[:4]) + (f" and {len(gone) - 4} more files" if len(gone) > 4 else "") +
                    " missing.\nExtract the whole zip file again, then start Install.")
+    if os.path.isfile(os.path.join(HERE, "manifest.json")):     # a damaged download or a changed file is not installed
+        import selfcheck
+        v = selfcheck.verify(HERE) or {}
+        bad = (v.get("missing") or []) + (v.get("changed") or [])
+        if bad:
+            raise Stop("This copy is damaged: " + ", ".join(bad[:4]) + (f" and {len(bad) - 4} more files" if len(bad) > 4 else "") +
+                       ".\nDownload Dispatcher again, then install it.")
     if running():
         raise Stop("Dispatcher is open. Close its window, then start Install again.")
     where, size = HERE, 0
@@ -155,7 +165,12 @@ def install():
                 os.rename(where, old)
             except OSError:
                 raise Stop("The installed Dispatcher is in use. Close it (and X-Plane), then start Install again.")
-        os.rename(new, where)
+        try:
+            os.rename(new, where)
+        except OSError as e:                           # the installed one comes back: never left without a program
+            if os.path.isdir(old) and not os.path.isdir(where):
+                os.rename(old, where)
+            raise Stop(f"The new version could not be put in place ({e.strerror or e}). The installed one was kept.")
         shutil.rmtree(old, ignore_errors=True)
     else:
         size = sum(os.path.getsize(os.path.join(HERE, n)) for n in NEEDED)
@@ -164,14 +179,18 @@ def install():
         raise Stop("pythonw.exe was not found next to " + sys.executable)
     exe = os.path.join(where, "Dispatcher.exe")
     start, args = (exe, "") if package else (pyw, f'"{os.path.join(where, "Dispatcher.pyw")}"')
-    for p in links():
+    for p in links(places):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         make_link(p, start, args, where, exe if package else os.path.join(where, "Dispatcher.ico"),
                   "Dispatch, flight following and company messages for X-Plane 12")
         if not os.path.isfile(p):
             raise Stop("The shortcut could not be made: " + p)
+    for p in links([n for n in PLACES if n not in places]):      # not wanted this time: one from an earlier install goes
+        if os.path.isfile(p):
+            os.remove(p)
     register(where, pyw, size, exe if package else os.path.join(where, "Dispatcher.ico"))
-    return "Done. Start Dispatcher from your Desktop or the Start menu." + \
+    return ("Done. Start Dispatcher from " + " or ".join({"Desktop": "your Desktop", "Programs": "the Start menu"}[n] for n in places) + "."
+            if places else f"Done. Dispatcher is in {where}") + \
         ("\nYou can delete the folder you extracted." if where != HERE else "")
 
 
@@ -229,11 +248,11 @@ def main(argv):
     try:
         if cmd == "remove":
             remove(quiet)
-        else:
-            print(install())
+        else:                                          # "desktop=0" / "start=0": without that shortcut (the installer's choices)
+            print(install(tuple(n for n, k in (("Desktop", "desktop=0"), ("Programs", "start=0")) if k not in argv)))
         return 0
-    except (Stop, OSError) as e:
-        text = str(e) if isinstance(e, Stop) else f"It did not work: {e}"
+    except Exception as e:                             # every failure ends in one plain sentence, never a traceback
+        text = str(e) if isinstance(e, Stop) else f"It did not work: {type(e).__name__}: {e}"
         if cmd == "remove" and not quiet:
             tell(text, 0x30)
         elif sys.stdout:

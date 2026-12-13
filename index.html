@@ -1175,6 +1175,7 @@ html.tablet .tabcol::after{content:'';flex:1 1 auto;background:var(--bg)}
   /* the panel that takes the rest of each column */
   #dc1 > #flownPanel{flex:1 1 0;min-height:calc(var(--lbh, 40px) + 96px)}
   #dc2 > .file{flex:1 1 0;min-height:96px;column-width:auto;columns:auto}
+  #dc2 > .sectors{max-height:34%}
   #dc3 > #acPanel{flex:1 1 0;min-height:140px}
   html.lbmin #dc1 > .sectors{flex:1 1 0;min-height:120px}
   html.lbmin #dc1 > #flownPanel{flex:0 0 auto;min-height:0}
@@ -1531,9 +1532,20 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
 /* troubleshooter */
 .doc-n{min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;background:var(--red-hi);color:#fff;font-size:11px;line-height:1;font-weight:700}
 #docDlg,#suDlg{max-width:760px;font-size:13px}
-.su-lead{margin:0 0 10px;color:var(--ink)} .su-hop{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}
-.su-hop h3{font-size:14px;color:var(--bone);margin:0 0 6px} .su-hop p{margin:0 0 10px} .su-hop .gd-st{margin-bottom:10px} .su-hop .ac-key{margin:10px 0 6px} .su-hop details{margin-top:6px}
-#suBody .doc-l > li{grid-template-columns:8px 168px minmax(0,1fr) auto}
+.su-prog{display:flex;align-items:center;gap:12px;margin:2px 0 14px;color:var(--ink)} .su-prog span{white-space:nowrap}
+.su-bar{flex:1;height:4px;background:var(--line-2)} .su-bar i{display:block;height:100%;width:0;background:var(--ok,var(--sage));transition:width .3s}
+.su-grp{margin:16px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red-txt)} .su-grp:first-child{margin-top:0}
+.su-step{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:12px;row-gap:3px;align-items:start;padding:11px 12px;margin-bottom:6px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--ink-faint)}
+.su-step[data-st=ok]{border-left-color:var(--ok,var(--sage))} .su-step[data-st=tip]{border-left-color:#e0a526} .su-step[data-st=bad]{border-left-color:var(--red-hi)}
+.su-step .n{grid-row:1 / span 3;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--bone);font-weight:700;font-size:14px}
+.su-step[data-st=ok] .n{background:var(--ok,var(--sage));border-color:var(--ok,var(--sage));color:#111}
+.su-step h4{margin:0;font-size:14px;line-height:1.3;color:var(--bone);font-weight:700} .su-step p{grid-column:2;margin:0;color:var(--ink);overflow-wrap:anywhere}
+.su-step em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line-2);color:var(--ink-dim);white-space:nowrap}
+.su-step[data-st=ok] em{color:var(--ok,var(--sage));border-color:var(--ok,var(--sage))} .su-step[data-st=tip] em{color:#e0a526;border-color:#e0a526} .su-step[data-st=bad] em{color:var(--red-txt);border-color:var(--red-hi)}
+.su-step .btn{grid-column:2;justify-self:start;width:auto;padding:4px 14px;margin-top:5px}
+.su-hop{margin:-7px 0 6px 0;padding:12px 14px 10px 54px;background:var(--well);border:1px solid var(--line-2);border-top:0}
+.su-hop h3{font-size:13px;color:var(--bone);margin:0 0 6px} .su-hop p{margin:0 0 10px} .su-hop .gd-st{margin-bottom:10px} .su-hop .ac-key{margin:10px 0 6px} .su-hop details{margin-top:6px}
+@media (max-width:640px){ .su-hop{padding-left:14px} .su-step{grid-template-columns:30px minmax(0,1fr)} .su-step em{grid-column:2;justify-self:start} }
 .doc-now{border:1px solid var(--egg);padding:14px 16px;margin:4px 0 16px} .doc-now.good{border-color:var(--line-2)}
 .doc-now h3{font-size:16px;line-height:1.3;color:var(--bone);margin:0 0 6px} .doc-now p{margin:0 0 10px;color:var(--ink)} .doc-now p:last-child{margin-bottom:0}
 .doc-now .gd-st{font-size:14px;color:var(--bone);gap:8px;margin-bottom:12px} .doc-now .gd-st > li{grid-template-columns:24px minmax(0,1fr)}
@@ -1981,10 +1993,10 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
 
   <dialog class="ld-dlg" id="suDlg" aria-labelledby="suHd">
     <header><h2 id="suHd">Set up Dispatcher</h2><button type="button" class="ld-x" id="suClose">Close</button></header>
-    <p class="su-lead">Six steps, in order. Dispatcher does the first two by itself. Steps marked optional can wait.</p>
+    <div class="su-prog"><span id="suCount">Checking…</span><div class="su-bar"><i id="suBar"></i></div></div>
     <div id="suBody" aria-live="polite"></div>
     <section class="su-hop" id="suHop">
-      <h3>Hoppie logon code</h3>
+      <h3>How to get and enter the Hoppie code</h3>
       <p>Hoppie's ACARS is the free network that carries company messages to the aircraft's MCDU. Without a code Dispatcher still works: the messages then appear here and in Dispatcher's window inside X-Plane.</p>
       <ol class="gd-st">
         <li><span>Click <b>Get a free code</b>. On Hoppie's page, enter your name and e-mail address and answer its question.</span></li>
@@ -1999,6 +2011,7 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
       <details class="src"><summary>ToLiss Airbus (A321, A321neo, A330-900 and the others)</summary><div class="body"><ol class="gd-st"><li><span>In X-Plane's menu bar: Plugins, ToLiss, Open ISCS screen.</span></li><li><span>Open the Settings/Accounts page.</span></li><li><span>Click the paste button under <b>Hoppie CPDLC Logon</b>, or type the code into that field.</span></li><li><span>On the MCDU's INIT page, enter FROM/TO and, as flight number, the release's callsign.</span></li><li><span>Read messages: MCDU MENU, ATSU, AOC MENU, RECEIVED MESSAGES.</span></li></ol></div></details>
       <details class="src"><summary>Dash 8 Q400 (FlyJSim Q4XP) and any other aircraft</summary><div class="body"><p>These aircraft have no company datalink, so there is nothing to enter in the cockpit and no code is needed for them.</p><ol class="gd-st"><li><span>Read the messages in Dispatcher, under COMPANY ACARS.</span></li><li><span>Inside X-Plane: menu bar, Plugins, Dispatcher, Show or hide the window.</span></li><li><span>Ask operations with the buttons under the messages (weather, stand, next flight, delay).</span></li></ol></div></details>
     </section>
+    <div id="suBody2" aria-live="polite"></div>
   </dialog>
   <dialog class="ld-dlg" id="docDlg" aria-labelledby="docHd">
     <header><h2 id="docHd">Troubleshoot</h2><button type="button" class="ld-x" id="docClose">Close</button></header>
@@ -4878,8 +4891,7 @@ function paintReturns(){
   const list = $('retList'), R = lastRelease || lastClosed;
   if (!R){
     list.className = '';
-    list.innerHTML = '<div class="log-empty">Once a sector is assigned, the Canadian stations ' +
-      'reachable from the arrival airport are listed here.</div>';
+    list.innerHTML = '<div class="log-empty">Shown after a sector is assigned.</div>';
     return;
   }
   const from = arrivalStation();
@@ -7398,7 +7410,7 @@ function tmStandFor(name){
    show its pixels, a sharper window (Blue Marble at 2 km a pixel, from 128 tiles) is composed around the view
    (the tiles are decoded for that window only and released straight after).
    Wheel zooms, drag pans, double-click or 15 s without a touch goes back to following the flight.
-   Assets: AC dispatch\globe (GET /globe/<name>). WebGL2; without it the map keeps its old airborne view. */
+   Assets: the globe folder (GET /globe/<name>). WebGL2; without it the map keeps its old airborne view. */
 /* Globe switches (8 Dec 2026).
    TG_LABEL_STYLE 2: a dot on each city with the name beside it, countries in light spaced capitals, seas in spaced italics, one
    type family, a soft shadow, fades on the clock; 1 = the old centred labels with an outline.
@@ -7989,15 +8001,16 @@ function tgFrame(t){
   if (want && !tgDetOk(TG.det, want, cam) && !TG.detBusy && performance.now() - TG.detT > 900) tgDetBuild(want);
   if (TG_SHARP) tgDetStep();
   var detFading = tgDetFade(want, dt);
-  if (moved || TG.dirty || TG.fading || detFading){
-    TG.dirty = false;
+  var calm = !TG.user && !TG.fading && !detFading && !TG.dirty;      /* following the flight by itself: 20 pictures a second are enough */
+  if ((moved || TG.dirty || TG.fading || detFading) && !(calm && t - (TG.drawT || 0) < 50)){
+    TG.dirty = false; TG.drawT = t;
     TG.prev = { R:cam.R, lat:cam.lat, lon:cam.lon, ps:ps, hdg:pl ? pl.hdg : null };
     tgDrawGl(cam, !!want);
     tgDrawOverlay(cam, pl, P, leg, now);
   }
   if (now - TG.cardT > 500){ TG.cardT = now; tgCard(pl, P, leg); }
   var msg = $('tgMsg');
-  if (msg){ var m = TG.missing && !TG.ready.day ? 'The globe imagery is missing: AC dispatch\\globe' : (!TG.ready.day ? 'Loading the globe…' : ''); if (msg.textContent !== m) msg.textContent = m; msg.hidden = !m; }
+  if (msg){ var m = TG.missing && !TG.ready.day ? 'The globe imagery is missing. Install Dispatcher again.' : (!TG.ready.day ? 'Loading the globe…' : ''); if (msg.textContent !== m) msg.textContent = m; msg.hidden = !m; }
   TG.raf = requestAnimationFrame(tgFrame);
 }
 /* the sharp window fades in and out on the clock (TG_WIN_FADE), and a rebuilt window over the one before it */
@@ -9394,16 +9407,24 @@ function suRows(j){
         : 'Only with the free ToLiss OANS plugin 0.4.55 (Windows) in an aircraft\'s plugins folder: Dispatcher then draws ATC\'s taxi route on its airport map by itself. Without it, the taxi map is here in Dispatcher.', act:'' }];
 }
 function suPaint(){
-  var j = SU.j, b = $('suN');
-  var open = j ? suRows(j).filter(function(r){ return r.st === 'bad' || (r.st === 'tip' && r.n.indexOf('optional') < 0); }).length : 0;
+  var j = SU.j, b = $('suN'), rows = j ? suRows(j) : [];
+  var opt = function(r){ return r.n.indexOf('(optional)') > 0; };
+  var open = rows.filter(function(r){ return r.st === 'bad' || (r.st === 'tip' && !opt(r)); }).length;
   b.hidden = !open; b.textContent = open;
   if (!$('suDlg').open) return;
-  if (!j){ $('suBody').innerHTML = '<p>Dispatcher does not answer. Close it and open it again.</p>'; return; }
+  if (!j){ $('suBody').innerHTML = '<p>Dispatcher does not answer. Close it and open it again.</p>'; $('suBody2').innerHTML = ''; $('suCount').textContent = ''; return; }
+  var done = rows.filter(function(r){ return r.st === 'ok'; }).length;
+  $('suCount').textContent = done + ' of ' + rows.length + ' steps done'; $('suBar').style.width = Math.round(100 * done / rows.length) + '%';
   var word = { ok:'Done', bad:'To do', tip:'To do', wait:'Later' }, lab = { settings:'Open Settings', pilot:'Open Pilot' };
-  var h = '<ul class="doc-l">' + suRows(j).map(function(r){
-    return '<li data-st="' + r.st + '"><i></i><b>' + esc(r.n) + '</b><span>' + esc(r.say) + '</span><em>' + (r.st === 'tip' && r.n.indexOf('optional') > 0 ? 'Optional' : word[r.st]) + '</em>' +
-      (r.act ? '<div class="more"><button type="button" class="btn sm ghost" data-su="' + r.act + '">' + lab[r.act] + '</button></div>' : '') + '</li>'; }).join('') + '</ul>';
+  var card = function(r){
+    return '<div class="su-step" data-st="' + r.st + '"><span class="n">' + (r.st === 'ok' ? '✓' : esc(r.n.slice(0, 1))) + '</span><h4>' + esc(r.n.slice(3).replace(' (optional)', '')) + '</h4>' +
+      '<em>' + (r.st !== 'ok' && opt(r) ? 'Optional' : word[r.st]) + '</em><p>' + esc(r.say) + '</p>' +
+      (r.act ? '<button type="button" class="btn sm ghost" data-su="' + r.act + '">' + lab[r.act] + '</button>' : '') + '</div>'; };
+  var grp = function(t){ return '<div class="su-grp">' + t + '</div>'; };
+  var h = grp('Done for you') + card(rows[0]) + card(rows[1]) + grp('Your details') + card(rows[2]) + card(rows[3]) + grp('Optional') + card(rows[4]);
   if ($('suBody').innerHTML !== h) $('suBody').innerHTML = h;
+  var h2 = card(rows[5]);
+  if ($('suBody2').innerHTML !== h2) $('suBody2').innerHTML = h2;
 }
 function suLook(){
   if (!FF_LOCAL) return Promise.resolve();
@@ -9414,7 +9435,7 @@ function suLook(){
     if (first && SU.j && !SU.seen && !$('suDlg').open && !document.querySelector('dialog[open]')){ SU.seen = true; try { localStorage.setItem('dsp.setupSeen', '1'); } catch (e) {} $('suDlg').showModal(); suPaint(); }
   });
 }
-$('suChip').addEventListener('click', function(){ $('suDlg').showModal(); $('suBody').innerHTML = '<p>Checking…</p>'; suLook(); });
+$('suChip').addEventListener('click', function(){ $('suDlg').showModal(); suPaint(); suLook(); });
 $('suClose').addEventListener('click', function(){ $('suDlg').close(); });
 $('suDlg').addEventListener('click', function(e){
   var b = e.target.closest('button');

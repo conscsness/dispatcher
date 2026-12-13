@@ -23,5 +23,5 @@ SOFTWARE.
 The parts used from others keep their own licences: see the folder "licences"
 in the packages (Python, pywebview, pythonnet, bottle, B612 font, X-Plane SDK),
 and plugin/SDK_license.txt. The globe imagery is NASA Blue Marble / Black Marble;
-map data is from Natural Earth. The two photographs in installer/ are not
+map data is from Natural Earth. The two photographs in installer/ (welcome*.bmp, finish*.bmp, header.bmp) are not
 covered by this licence.

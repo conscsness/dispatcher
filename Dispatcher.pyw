@@ -854,7 +854,7 @@ LIVE_REFS = {"lat": "sim/flightmodel/position/latitude", "lon": "sim/flightmodel
              "zsec": "sim/time/zulu_time_sec",                       # s since 00:00Z
              "doy": "sim/time/zulu_date_days"}                      # days since 1 Jan
 # ── airborne globe map: NASA Blue Marble NG (Dec 2004) + Black Marble 2016 imagery, Natural Earth labels,
-# all in AC dispatch\globe. Only these names are served; nothing else in that folder or outside it.
+# all in the globe folder. Only these names are served; nothing else in that folder or outside it.
 GLOBE_DIR = os.path.join(HERE, "globe")
 GLOBE_NAME = re.compile(r"^(?:day_4k|night_4k|day_[0-7]_(?:1[0-5]|[0-9]))\.jpg$|^labels\.json$")
 
@@ -2993,6 +2993,7 @@ def main():
     ACARS = acars.Acars(XP, FOLLOW, DATA_DIR, XPLANE_DIR, log)
     ACARS.opts = lambda: SETTINGS.v
     start_api()
+    shutil.rmtree(os.path.join(DATA_DIR, "update"), ignore_errors=True)      # an installer downloaded for an earlier update
     threading.Thread(target=repair_loop, daemon=True).start()
     LINK.log, LINK.on_ask, LINK.on_plan = log, plugin_ask, plugin_plan
     LINK.on_inbox = lambda text: ACARS.external("X-PLANE", text)

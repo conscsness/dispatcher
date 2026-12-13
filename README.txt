@@ -1,8 +1,12 @@
-DISPATCHER 1.0 for X-Plane 12 (Windows and Linux)
+DISPATCHER 1.0 for X-Plane 12 (Windows and Linux) - Canadian edition
 
 Dispatch releases, SimBrief filing, flight following, company messages and a
-logbook. It runs on this computer only. Not affiliated with any airline, and for
-the simulator only.
+logbook. It runs on this computer only.
+
+Canadian edition: the flights are on a Canadian airline network (Canada, the
+United States and beyond), with the A330-300, A321, A321XLR and Dash 8-400.
+
+Not affiliated with any airline, and for the simulator only.
 
 
 WHAT YOU NEED

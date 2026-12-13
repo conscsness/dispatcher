@@ -1,0 +1,401 @@
+0:34:16.194 D/ATC: Assigning parking GATE 56B to p=0
+0:36:16.150 I/ATC: Tx PQ p=0 121.000: Montreal Trudeau Intl Ground, Air Canada 801, request taxi from GATE 56B for departure.
+0:36:24.907 I/ATC: Tx CC p=0 121.000: Air Canada 801, information Q current, runway 24L taxi via B W E A4 and A, hold short of runway 24L.
+0:36:24.907 D/ATC: Route change for p=0 (C-GTLU)
+0:36:24.907 D/ATC: ==================================================
+0:36:24.907 D/ATC: Routing is currently: 
+0:36:24.907 D/ATC:   Raw view: can_edit=false edit_count=0
+0:36:24.907 D/ATC:   Wpt 0: ('partial_begin') lon=-73.754753, lat=45.457481
+0:36:24.907 D/ATC:     Seg 'B': Taxi
+0:36:24.907 D/ATC:       Taxi seg: B, 0 
+0:36:24.907 D/ATC:     Heading 315.883, Length 23.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 1: ('B_split') lon=-73.754958, lat=45.457630
+0:36:24.907 D/ATC:     Seg 'B': Taxi
+0:36:24.907 D/ATC:       Taxi seg: B, 0 
+0:36:24.907 D/ATC:     Heading 277.801, Length 24.8 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 2: ('_stop') lon=-73.755272, lat=45.457660
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 252.163, Length 57.8 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 3: ('unnamed') lon=-73.755977, lat=45.457501
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 252.832, Length 81.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 4: ('unnamed') lon=-73.756972, lat=45.457285
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 252.424, Length 35.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 5: ('_stop') lon=-73.757408, lat=45.457188
+0:36:24.907 D/ATC:     Seg 'W': Taxi
+0:36:24.907 D/ATC:       Taxi seg: W, 0 
+0:36:24.907 D/ATC:     Heading 274.157, Length 22.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 6: ('unnamed') lon=-73.757698, lat=45.457203
+0:36:24.907 D/ATC:     Seg 'E': Taxi
+0:36:24.907 D/ATC:       Taxi seg: E, 0 
+0:36:24.907 D/ATC:     Heading 308.425, Length 55.2 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 7: ('unnamed') lon=-73.758252, lat=45.457511
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 307.915, Length 24.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 8: ('unnamed') lon=-73.758501, lat=45.457647
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 307.650, Length 39.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 9: ('_stop') lon=-73.758899, lat=45.457862
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 308.753, Length 22.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 10: ('_stop') lon=-73.759127, lat=45.457991
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 335.018, Length 24.1 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 11: ('unnamed') lon=-73.759258, lat=45.458187
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 348.459, Length 72.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 12: ('_stop') lon=-73.759443, lat=45.458824
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 353.179, Length 38.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 13: ('unnamed') lon=-73.759502, lat=45.459167
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 357.745, Length 25.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 14: ('_stop') lon=-73.759514, lat=45.459395
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 357.948, Length 83.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 15: ('unnamed') lon=-73.759553, lat=45.460148
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 23.812, Length 32.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 16: ('_stop') lon=-73.759383, lat=45.460418
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 65.261, Length 29.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 17: ('unnamed') lon=-73.759039, lat=45.460529
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.800, Length 38.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 18: ('unnamed') lon=-73.758548, lat=45.460542
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.560, Length 71.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 19: ('unnamed') lon=-73.757639, lat=45.460570
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 67.040, Length 26.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 20: ('_stop') lon=-73.757326, lat=45.460663
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 33.198, Length 23.2 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 21: ('_stop') lon=-73.757164, lat=45.460837
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 358.421, Length 25.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 22: ('_stop') lon=-73.757173, lat=45.461068
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 33.772, Length 21.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 23: ('_stop') lon=-73.757021, lat=45.461227
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 67.458, Length 26.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 24: ('unnamed') lon=-73.756710, lat=45.461318
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.705, Length 208.2 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 25: ('unnamed') lon=-73.754045, lat=45.461393
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.705, Length 58.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 26: ('unnamed') lon=-73.753294, lat=45.461414
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.673, Length 162.3 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 27: ('unnamed') lon=-73.751217, lat=45.461473
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.944, Length 50.2 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 28: ('unnamed') lon=-73.750574, lat=45.461489
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.694, Length 25.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 29: ('unnamed') lon=-73.750247, lat=45.461499
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.612, Length 67.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 30: ('unnamed') lon=-73.749390, lat=45.461524
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.447, Length 22.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 31: ('_split') lon=-73.749099, lat=45.461533
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.448, Length 27.1 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 32: ('_split') lon=-73.748752, lat=45.461544
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.447, Length 25.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 33: ('_split') lon=-73.748425, lat=45.461554
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.160, Length 37.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 34: ('_split') lon=-73.747943, lat=45.461571
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.838, Length 27.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 35: ('_split') lon=-73.747591, lat=45.461580
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.076, Length 24.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 36: ('_split') lon=-73.747284, lat=45.461591
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.752, Length 29.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 37: ('_split') lon=-73.746909, lat=45.461601
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 87.043, Length 37.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 38: ('_stop') lon=-73.746431, lat=45.461619
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 89.048, Length 23.1 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 39: ('unnamed') lon=-73.746135, lat=45.461622
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 114.718, Length 21.8 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 40: ('_stop') lon=-73.745881, lat=45.461540
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 127.564, Length 31.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 41: ('_stop') lon=-73.745558, lat=45.461366
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 120.706, Length 22.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 42: ('A4_stop') lon=-73.745307, lat=45.461261
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 87.897, Length 23.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 43: ('A4_stop') lon=-73.745009, lat=45.461269
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 86.993, Length 44.2 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 44: ('A4_stop') lon=-73.744443, lat=45.461290
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 87.190, Length 110.3 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 45: ('unnamed') lon=-73.743033, lat=45.461338
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 87.190, Length 84.4 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 46: ('A4_start') lon=-73.741954, lat=45.461375
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 87.180, Length 23.8 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 47: ('unnamed') lon=-73.741650, lat=45.461386
+0:36:24.907 D/ATC:     Seg 'A4': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A4, 0 
+0:36:24.907 D/ATC:     Heading 87.193, Length 88.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 48: ('unnamed') lon=-73.740517, lat=45.461425
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.608, Length 126.6 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 49: ('unnamed') lon=-73.739419, lat=45.462262
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.608, Length 89.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 50: ('unnamed') lon=-73.738643, lat=45.462854
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.607, Length 114.0 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 51: ('A_split') lon=-73.737654, lat=45.463608
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.607, Length 234.4 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 52: ('A_stop') lon=-73.735622, lat=45.465158
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.757, Length 22.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 53: ('A_stop') lon=-73.735425, lat=45.465307
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.602, Length 56.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 54: ('A_split') lon=-73.734936, lat=45.465680
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.601, Length 658.1 meters / 0.4 NM
+0:36:24.907 D/ATC:   Wpt 55: ('unnamed') lon=-73.729230, lat=45.470031
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.562, Length 56.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 56: ('A_split') lon=-73.728744, lat=45.470402
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.561, Length 57.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 57: ('unnamed') lon=-73.728246, lat=45.470783
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.641, Length 78.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 58: ('unnamed') lon=-73.727563, lat=45.471303
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.595, Length 117.3 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 59: ('unnamed') lon=-73.726546, lat=45.472078
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.612, Length 100.0 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 60: ('unnamed') lon=-73.725679, lat=45.472739
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.604, Length 41.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 61: ('A_split') lon=-73.725317, lat=45.473015
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.604, Length 40.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 62: ('unnamed') lon=-73.724964, lat=45.473284
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.600, Length 142.3 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 63: ('unnamed') lon=-73.723730, lat=45.474225
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.604, Length 84.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 64: ('A_split') lon=-73.722994, lat=45.474787
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.604, Length 47.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 65: ('unnamed') lon=-73.722578, lat=45.475104
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.601, Length 148.0 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 66: ('unnamed') lon=-73.721295, lat=45.476082
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.581, Length 236.3 meters / 0.1 NM
+0:36:24.907 D/ATC:   Wpt 67: ('A_stop') lon=-73.719246, lat=45.477646
+0:36:24.907 D/ATC:     Seg 'A': Taxi
+0:36:24.907 D/ATC:       Taxi seg: A, 0 
+0:36:24.907 D/ATC:     Heading 42.724, Length 36.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 68: ('A_stop') lon=-73.718931, lat=45.477885
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 42.528, Length 86.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 69: ('_stop') lon=-73.718186, lat=45.478454
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 52.239, Length 37.9 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 70: ('_stop') lon=-73.717802, lat=45.478663
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 97.004, Length 35.0 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 71: ('_stop') lon=-73.717357, lat=45.478625
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:     Heading 120.548, Length 72.3 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 72: ('_stop') lon=-73.716560, lat=45.478295
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:       06R -> 3800
+0:36:24.907 D/ATC:       24L -> 3800
+0:36:24.907 D/ATC:     Heading 130.975, Length 79.6 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 73: ('_stop') lon=-73.715790, lat=45.477826
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:       06R -> 3800
+0:36:24.907 D/ATC:       24L -> 3800
+0:36:24.907 D/ATC:     Heading 161.141, Length 44.7 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 74: ('_stop') lon=-73.715605, lat=45.477446
+0:36:24.907 D/ATC:     Seg '': Taxi
+0:36:24.907 D/ATC:       Taxi seg: , 0 
+0:36:24.907 D/ATC:       06R -> 3800
+0:36:24.907 D/ATC:       24L -> 3800
+0:36:24.907 D/ATC:     Heading 214.673, Length 56.5 meters / 0.0 NM
+0:36:24.907 D/ATC:   Wpt 75: ('24L') lon=-73.716017, lat=45.477029
+0:36:24.907 D/ATC:     Seg 'Takeoff': Runway - Takeoff @ Montreal-Trudeau Intl/CYUL rwy 24L
+0:36:24.907 D/ATC:       Taxi seg: 24L, 200  rwy 24L
+0:36:24.907 D/ATC:       06R -> 3800
+0:36:24.907 D/ATC:       24L -> 3800
+0:36:24.907 D/ATC:     Heading 222.590, Length 2927.2 meters / 1.6 NM
+0:36:24.907 D/ATC:     Altitude Min/Max Unset/Unset ft (Unset/Unset m) variable, Block type = -1
+0:36:24.907 D/ATC:   Wpt 76: ('24L End') lon=-73.741387, lat=45.457667
+0:36:24.907 D/ATC:     Seg 'Vector to course': veczone = -2 Vector - Normal
+0:36:24.907 D/ATC:     Heading 237.000, Length 7553.9 meters / 4.1 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 77: ('') lon=-73.822468, lat=45.420680
+0:36:24.907 D/ATC:     Seg 'Vector to course': veczone = -2 Vector - Normal
+0:36:24.907 D/ATC:     Heading 132.710, Length 36866.4 meters / 19.9 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 78: ('') lon=-73.477142, lat=45.195526
+0:36:24.907 D/ATC:     Seg 'Vector to course': veczone = -2 Vector - Normal
+0:36:24.907 D/ATC:     Heading 87.489, Length 24440.4 meters / 13.2 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 79: ('SUXET') lon=-73.165833, lat=45.204723, Nav type = FIX
+0:36:24.907 D/ATC:     Seg '': IFR - Normal
+0:36:24.907 D/ATC:     Heading 87.710, Length 13517.3 meters / 7.3 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 80: ('NOVUN') lon=-72.993614, lat=45.209446, Nav type = FIX
+0:36:24.907 D/ATC:     Seg '': IFR - Normal
+0:36:24.907 D/ATC:     Heading 80.405, Length 36222.5 meters / 19.6 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 81: ('KODAP') lon=-72.537781, lat=45.262779, Nav type = FIX
+0:36:24.907 D/ATC:     Seg '': IFR - Normal
+0:36:24.907 D/ATC:     Heading 80.699, Length 53454.0 meters / 28.9 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 82: ('MOBAL') lon=-71.863625, lat=45.338409, Nav type = FIX
+0:36:24.907 D/ATC:     Seg 'Q951': IFR - Normal
+0:36:24.907 D/ATC:     Heading 81.100, Length 66455.3 meters / 35.9 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 83: ('ANTOV') lon=-71.023224, lat=45.427685, Nav type = FIX
+0:36:24.907 D/ATC:     Seg '': IFR - Normal
+0:36:24.907 D/ATC:     Heading 99.530, Length 309034.2 meters / 166.9 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 84: ('EBONY') lon=-67.156570, lat=44.902412, Nav type = FIX
+0:36:24.907 D/ATC:     Seg 'Vector to airport': veczone = -2 Vector - Normal
+0:36:24.907 D/ATC:     Heading 89.270, Length 287134.7 meters / 155.0 NM
+0:36:24.907 D/ATC:     Altitude Min/Max 37000/37000 ft (11277.6/11277.6 m) variable, Block type = 0
+0:36:24.907 D/ATC:   Wpt 85: ('CYHZ') lon=-63.515642, lat=44.877414, Nav type = APT
+0:36:24.907 D/ATC: ==================================================
+0:36:36.983 D/ATC: p=0 (C-GTLU): Action IssueInitialTaxiClearance (Success)
+0:36:36.983 D/ATC: p=0 (C-GTLU): Status Taxi (75 points issued )
+0:36:36.983 D/ATC: Unassigning parking GATE 56B from p=0
+0:36:37.131 I/ATC: Tx PR p=0 121.000: Information Q, runway 24L taxi via B W E A4 and A, hold short of runway 24L, Air Canada 801.
+0:36:48.826 D/ATC: p=0 (C-GTLU): Action ReadbackDone (Success)
+0:38:59.263 W/ATC: p=0 (C-GTLU) is not taxiing properly. Rerouting them.
+0:38:59.263 D/ATC: Route change for p=0 (C-GTLU)
+0:38:59.263 D/ATC: ==================================================
+2:01:27.927 I/ATC: Tx CC p=0 121.900: Air Canada 801, Halifax Stanfield Intl Ground, taxi 16 via B and A.
+2:01:33.116 D/ATC: Route change for p=0 (C-GTLU)
+2:01:33.116 D/ATC: ==================================================
+2:01:33.116 D/ATC: Routing is currently: 
+2:01:33.116 D/ATC:   Raw view: can_edit=false edit_count=0
+2:01:33.116 D/ATC:   Wpt 0: ('') lon=-63.525655, lat=44.870658
+2:01:33.116 D/ATC:     Seg 'A': Taxi
+2:01:33.116 D/ATC:       Taxi seg: A, 0 
+2:01:33.116 D/ATC:     Heading 35.411, Length 583.4 meters / 0.3 NM
+2:01:33.116 D/ATC:   Wpt 1: ('') lon=-63.521370, lat=44.874929
+2:01:33.116 D/ATC:     Seg 'A': Taxi
+2:01:33.116 D/ATC:       Taxi seg: A, 0 
+2:01:33.116 D/ATC:     Heading 34.879, Length 1031.3 meters / 0.6 NM
+2:01:33.116 D/ATC:   Wpt 2: ('') lon=-63.513893, lat=44.882529
+2:01:33.116 D/ATC:     Seg '': Taxi
+2:01:33.116 D/ATC:       Taxi seg: , 0 
+2:01:33.116 D/ATC:     Heading 36.389, Length 230.9 meters / 0.1 NM
+2:01:33.116 D/ATC:   Wpt 3: ('') lon=-63.512156, lat=44.884199
+2:01:33.116 D/ATC:     Seg '': Taxi
+2:01:33.116 D/ATC:       Taxi seg: , 0 
+2:01:33.116 D/ATC:     Heading 357.028, Length 124.7 meters / 0.1 NM
+2:01:33.116 D/ATC:   Wpt 4: ('') lon=-63.512238, lat=44.885318
+2:01:33.116 D/ATC:     Seg '': Taxi
+2:01:33.116 D/ATC:       Taxi seg: , 0 
+2:01:33.116 D/ATC:     Heading 349.273, Length 138.8 meters / 0.1 NM
+2:01:33.116 D/ATC:   Wpt 5: ('partial_end') lon=-63.512566, lat=44.886543
+2:01:33.116 D/ATC:     Seg '': Taxi
+2:01:33.116 D/ATC:       Taxi seg: , 0 
+2:01:33.116 D/ATC:     Heading 261.319, Length 64.4 meters / 0.0 NM
+2:01:33.116 D/ATC:   Wpt 6: ('PreGate') lon=-63.513372, lat=44.886456
+2:01:33.116 D/ATC:     Seg '': Taxi
+2:01:33.116 D/ATC:       Taxi seg: , 0 
+2:01:33.116 D/ATC:     Heading 259.900, Length 44.4 meters / 0.0 NM
+2:01:33.116 D/ATC:   Wpt 7: ('16') lon=-63.513927, lat=44.886386, gate = 16 (1)
+2:01:33.116 D/ATC: ==================================================

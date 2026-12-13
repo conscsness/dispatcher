@@ -1,0 +1,25 @@
+Log.txt for X-Plane 12.4.4-r2-e8642cec (build 124419 Intel 64-bit, Vulkan 32b9cf5ee0f9fa7fd87670c7f57e0443a18d325a)
+Compiled on Nov  9 2026 16:32:04
+X-Plane Started on Thu Nov 26 18:59:04 2026
+
+This log file is generated automatically by Laminar Research applications and contains diagnostics about your graphics hardware, installation, and any error conditions.
+If you need to contact tech support or file a bug, please send us this file. NOTE: this file is rewritten every time you start ANY of your X-System applications.
+
+Windows 10.0 (build 26300/2)
+This is a 64-bit version of Windows.
+CPU type: AMD Ryzen 9 3900 12-Core Processor - Speed: 2.8-3.2 GHz - Cores: 24
+          Microcode 0x8701033
+Physical Memory (total for computer): 34281394176
+Maximum Virtual Memory (for X-Plane only): 140737488224256
+
+X-System folder:'C:\X-Plane 12/', case sensitive=0
+
+-------------------------------------------------------------------
+Application was launched with the following command line options...
+	'--allow_reshade'
+-------------------------------------------------------------------
+
+0:00:00.000 I/GFX/VK: Vulkan Layers: VK_LAYER_AMD_switchable_graphics (1), VK_LAYER_reshade (1), VK_LAYER_VALVE_steam_overlay (1), VK_LAYER_VALVE_steam_fossilize (1), VK_LAYER_IML_cloud_lights (1), VK_LAYER_LUMINAXP_xplane (1)
+0:01:53.164 I/FLT: Init dat_p0 type:'ramp_start' apt:CYYZ start at:GATE 124
+Clean exit from threads.
+----- X-Plane has shut down -----

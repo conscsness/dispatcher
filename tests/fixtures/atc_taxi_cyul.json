@@ -1,0 +1,541 @@
+{
+ "clearance": "runway 24L taxi via B W E A4 and A, hold short of runway 24L",
+ "gate": null,
+ "mtime": 1797054376.1971393,
+ "runway": "24L",
+ "seq": 321,
+ "wpts": [
+  {
+   "lat": 45.457481,
+   "lon": -73.754753,
+   "name": "partial_begin",
+   "runway_seg": false,
+   "seg": "B"
+  },
+  {
+   "lat": 45.45763,
+   "lon": -73.754958,
+   "name": "B_split",
+   "runway_seg": false,
+   "seg": "B"
+  },
+  {
+   "lat": 45.45766,
+   "lon": -73.755272,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457501,
+   "lon": -73.755977,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457285,
+   "lon": -73.756972,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457188,
+   "lon": -73.757408,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": "W"
+  },
+  {
+   "lat": 45.457203,
+   "lon": -73.757698,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "E"
+  },
+  {
+   "lat": 45.457511,
+   "lon": -73.758252,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457647,
+   "lon": -73.758501,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457862,
+   "lon": -73.758899,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.457991,
+   "lon": -73.759127,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.458187,
+   "lon": -73.759258,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.458824,
+   "lon": -73.759443,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.459167,
+   "lon": -73.759502,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.459395,
+   "lon": -73.759514,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460148,
+   "lon": -73.759553,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460418,
+   "lon": -73.759383,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460529,
+   "lon": -73.759039,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460542,
+   "lon": -73.758548,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.46057,
+   "lon": -73.757639,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460663,
+   "lon": -73.757326,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.460837,
+   "lon": -73.757164,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461068,
+   "lon": -73.757173,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461227,
+   "lon": -73.757021,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461318,
+   "lon": -73.75671,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461393,
+   "lon": -73.754045,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461414,
+   "lon": -73.753294,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461473,
+   "lon": -73.751217,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461489,
+   "lon": -73.750574,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461499,
+   "lon": -73.750247,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461524,
+   "lon": -73.74939,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461533,
+   "lon": -73.749099,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461544,
+   "lon": -73.748752,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461554,
+   "lon": -73.748425,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461571,
+   "lon": -73.747943,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.46158,
+   "lon": -73.747591,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461591,
+   "lon": -73.747284,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461601,
+   "lon": -73.746909,
+   "name": "_split",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461619,
+   "lon": -73.746431,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461622,
+   "lon": -73.746135,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.46154,
+   "lon": -73.745881,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.461366,
+   "lon": -73.745558,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461261,
+   "lon": -73.745307,
+   "name": "A4_stop",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461269,
+   "lon": -73.745009,
+   "name": "A4_stop",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.46129,
+   "lon": -73.744443,
+   "name": "A4_stop",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461338,
+   "lon": -73.743033,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461375,
+   "lon": -73.741954,
+   "name": "A4_start",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461386,
+   "lon": -73.74165,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A4"
+  },
+  {
+   "lat": 45.461425,
+   "lon": -73.740517,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.462262,
+   "lon": -73.739419,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.462854,
+   "lon": -73.738643,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.463608,
+   "lon": -73.737654,
+   "name": "A_split",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.465158,
+   "lon": -73.735622,
+   "name": "A_stop",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.465307,
+   "lon": -73.735425,
+   "name": "A_stop",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.46568,
+   "lon": -73.734936,
+   "name": "A_split",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.470031,
+   "lon": -73.72923,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.470402,
+   "lon": -73.728744,
+   "name": "A_split",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.470783,
+   "lon": -73.728246,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.471303,
+   "lon": -73.727563,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.472078,
+   "lon": -73.726546,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.472739,
+   "lon": -73.725679,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.473015,
+   "lon": -73.725317,
+   "name": "A_split",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.473284,
+   "lon": -73.724964,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.474225,
+   "lon": -73.72373,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.474787,
+   "lon": -73.722994,
+   "name": "A_split",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.475104,
+   "lon": -73.722578,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.476082,
+   "lon": -73.721295,
+   "name": "unnamed",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.477646,
+   "lon": -73.719246,
+   "name": "A_stop",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 45.477885,
+   "lon": -73.718931,
+   "name": "A_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.478454,
+   "lon": -73.718186,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.478663,
+   "lon": -73.717802,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.478625,
+   "lon": -73.717357,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.478295,
+   "lon": -73.71656,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.477826,
+   "lon": -73.71579,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.477446,
+   "lon": -73.715605,
+   "name": "_stop",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 45.477029,
+   "lon": -73.716017,
+   "name": "24L",
+   "runway_seg": true,
+   "seg": "24L"
+  }
+ ]
+}

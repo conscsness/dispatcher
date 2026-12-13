@@ -1,0 +1,26 @@
+#include <windows.h>
+1 ICON "../Dispatcher.ico"
+1 VERSIONINFO
+FILEVERSION 3,1,0,0
+PRODUCTVERSION 3,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Dispatcher"
+      VALUE "FileDescription", "Dispatcher for X-Plane 12"
+      VALUE "FileVersion", "3.1.0"
+      VALUE "ProductName", "Dispatcher"
+      VALUE "ProductVersion", "3.1.0"
+      VALUE "OriginalFilename", "Dispatcher.exe"
+      VALUE "LegalCopyright", "Not affiliated with any airline"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

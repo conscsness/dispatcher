@@ -1,0 +1,65 @@
+{
+ "clearance": "taxi 16 via B and A",
+ "gate": "16",
+ "mtime": 1797054354.012076,
+ "runway": null,
+ "seq": 21311,
+ "wpts": [
+  {
+   "lat": 44.870658,
+   "lon": -63.525655,
+   "name": "",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 44.874929,
+   "lon": -63.52137,
+   "name": "",
+   "runway_seg": false,
+   "seg": "A"
+  },
+  {
+   "lat": 44.882529,
+   "lon": -63.513893,
+   "name": "",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 44.884199,
+   "lon": -63.512156,
+   "name": "",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 44.885318,
+   "lon": -63.512238,
+   "name": "",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 44.886543,
+   "lon": -63.512566,
+   "name": "partial_end",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 44.886456,
+   "lon": -63.513372,
+   "name": "PreGate",
+   "runway_seg": false,
+   "seg": ""
+  },
+  {
+   "lat": 44.886386,
+   "lon": -63.513927,
+   "name": "16",
+   "runway_seg": false,
+   "seg": ""
+  }
+ ]
+}

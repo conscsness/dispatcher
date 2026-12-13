@@ -1,0 +1,21 @@
+{
+ "_about": "Mainline arrival stands per airport and area, in preference order. Area of an ARRIVAL = where the flight comes from: Canada -> domestic, USA -> transborder, elsewhere -> international. Dispatcher takes the first free stand of the right area whose apt.dat size class fits the aircraft; stand names are exactly the apt.dat 1300 names. Researched per airport, 25 Nov 2026.",
+ "CYOW": {
+  "_source": "yow.ca official flight-board feed, 24-26 Nov 2026 (OFFICIAL). International and US arrivals only at gates 11-15; gates 1-6 are US departures only.",
+  "domestic": ["Gate 16", "Gate 17", "Gate 18", "Gate 27", "Gate 28", "Gate 22", "Gate 24", "Gate 26", "Gate 15", "Gate 14"],
+  "transborder": ["Gate 11", "Gate 12", "Gate 13", "Gate 14", "Gate 15"],
+  "international": ["Gate 15", "Gate 14", "Gate 13", "Gate 12", "Gate 11"]
+ },
+ "CYUL": {
+  "_source": "Flightradar24 airport schedule 24-25 Nov 2026 (UNOFFICIAL; admtl.com not reachable). Domestic jetty 1-15/47-49, swing 50-52, international 55-68, transborder 56/58 and 73-89.",
+  "domestic": ["GATE 48", "GATE 47", "GATE 49", "GATE 1", "GATE 5", "GATE 11", "GATE 15", "GATE 50", "GATE 51"],
+  "transborder": ["GATE 75", "GATE 77", "GATE 73", "GATE 76", "GATE 74", "GATE 83", "GATE 85", "GATE 81", "GATE 79", "GATE 56", "GATE 58"],
+  "international": ["GATE 52", "GATE 51", "GATE 50", "GATE 57", "GATE 59", "GATE 61", "GATE 64", "GATE 66", "GATE 67", "GATE 68", "GATE 65", "GATE 63", "GATE 60", "GATE 55"]
+ },
+ "CYYZ": {
+  "_source": "FlightAware gate data 12-27 Nov 2026 (UNOFFICIAL) + NAV CANADA CAP parking charts CYYZ-APD-1 (OFFICIAL). Terminal 1 labels = letter + stand-100: D = domestic, F = transborder, E = international. Stands 120-145 are D, except 132/134/136 which swing D/F (FlightAware 12-27 Nov: arrivals from the USA labelled F32/F34/F36 33/30/47x, from Canada D32/D34/D36 28/29/20x). 151-157 swing D/F (mostly F); 161-167 F; Pier G 247-255 F; 168-181 swing E/F (mostly E).",
+  "domestic": ["GATE 120", "GATE 122", "GATE 126", "GATE 128", "GATE 131", "GATE 133", "GATE 135", "GATE 137", "GATE 138", "GATE 140", "GATE 141", "GATE 142", "GATE 143A", "GATE 144", "GATE 145A", "GATE 124", "GATE 139", "GATE A120", "GATE 132", "GATE 134", "GATE 136"],
+  "transborder": ["GATE 155", "GATE 157", "GATE 151", "GATE 153", "GATE 161", "GATE 163", "GATE 165", "GATE 167", "GATE 166A", "GATE 166B", "GATE 132", "GATE 134", "GATE 136"],
+  "international": ["GATE 172", "GATE 180", "GATE 181", "GATE 168A", "GATE 168B", "GATE 170", "GATE 174", "GATE 176", "GATE 177", "GATE 178", "GATE 179", "GATE 169A", "GATE 169", "GATE 171", "GATE 173", "GATE 175"]
+ }
+}

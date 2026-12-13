@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+manifest.json
+private_words.txt
+pilot.local.json
+*.bak*
+/release/

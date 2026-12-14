@@ -1,1 +1,21 @@
-{"version": "1.0.0", "notes": "", "page": "https://github.com/conscsness/dispatcher/releases/tag/v1.0.0"}
+{
+ "version": "1.0.1",
+ "notes": "",
+ "page": "https://github.com/conscsness/dispatcher/releases/tag/v1.0.1",
+ "packages": {
+  "windows": {
+   "url": "https://github.com/conscsness/dispatcher/releases/download/v1.0.1/Dispatcher-1.0.1-Windows.zip",
+   "sha256": "85081832f5f709d090792d91ff43d4bbda166a1433682e0082ea831bbe7fc57e",
+   "size": 48380304
+  },
+  "linux": {
+   "url": "https://github.com/conscsness/dispatcher/releases/download/v1.0.1/Dispatcher-1.0.1-Linux.zip",
+   "sha256": "a21ffa926d7c73ac2a57240ea05e075e88fab1d5bd9e4fff965691cc3323a780",
+   "size": 35647739
+  }
+ },
+ "windows": {
+  "url": "https://github.com/conscsness/dispatcher/releases/download/v1.0.1/Dispatcher-1.0.1-Setup.exe",
+  "sha256": "eb4e7c4be5372eece86587e0b06f528ebcf2f7875a166c9a61539e018cba1738"
+ }
+}

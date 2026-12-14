@@ -239,6 +239,11 @@ def write_update_json(out, notes=""):
             "packages": {"windows": entry("Windows.zip"), "linux": entry("Linux.zip")}}
     if os.path.isfile(os.path.join(out, f"Dispatcher-{v}-Setup.exe")):
         info["windows"] = {k: x for k, x in entry("Setup.exe").items() if k != "size"}    # 1.0.0 reads only this
+    key = os.environ.get("DISPATCHER_SIGNING_KEY") or ""                                 # the private key file, never in the repository
+    assert os.path.isfile(key), "set DISPATCHER_SIGNING_KEY to the update signing key file (without it nobody gets one-click updates)"
+    from cryptography.hazmat.primitives import serialization                           # a build tool only, not shipped
+    with open(key, "rb") as f:
+        info["sig"] = serialization.load_pem_private_key(f.read(), None).sign(update.signed_bytes(info)).hex()
     assert update.clean(info, "0.0.1")["packages"].keys() == {"windows", "linux"}       # what Dispatcher will accept
     with open(os.path.join(out, "update.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(info, f, indent=1)

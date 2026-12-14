@@ -85,6 +85,7 @@ FEATURES = {"wx": True, "divert": True, "cnx": True, "next": True, "twoway": Tru
             "acDetect": True,    # the aircraft list shows what is installed in X-Plane
             "doctor": True,      # look for problems in the background and count them on the button
             "autoRepair": True,
+            "crashWatch": True,  # Windows: after an X-Plane crash, copy its logs and Windows' crash record into the data folder
             "updateCheck": True} # once a day, ask the program's own GitHub repository whether a newer version is there  # repairs that cannot do harm run by themselves (selfcheck.py, repair_loop)
 # taxiMap: live taxi map endpoints in Dispatcher.pyw; oansRoute: ATC route file for the ToLiss OANS plugin
 DESK = "DESK"                  # "to" of a message shown on the page only

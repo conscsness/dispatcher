@@ -159,6 +159,32 @@ def private_write(path, text, win=WIN):
         f.write(text)
 
 
+def linux_peer_is_me(port, proc="/proc/net/tcp", uid=None):
+    """Linux: does the local connection from 127.0.0.1:<port> belong to this user? Another user of the same computer
+    can reach 127.0.0.1 too, and Dispatcher takes changes only from its own user. True when it cannot be told
+    (no /proc), so a system without it works as before."""
+    uid = os.getuid() if uid is None else uid
+    want = "0100007F:%04X" % port
+    try:
+        with open(proc, encoding="ascii", errors="replace") as f:
+            for line in f.readlines()[1:]:
+                c = line.split()
+                if len(c) > 7 and c[1].upper() == want:
+                    return int(c[7]) == uid
+    except (OSError, ValueError):
+        return True
+    return True                                        # already closed, or IPv6-mapped: not refused
+
+
+def private_dir(path, win=WIN):
+    """Linux: the data folder (logbook, pilot name) is for this user only."""
+    if not win:
+        try:
+            os.chmod(path, 0o700)
+        except OSError:
+            pass
+
+
 # ── one instance ─────────────────────────────────────────────────────────────
 def linux_lock(path):
     """An open, locked file (keep it), or None when another Dispatcher holds it."""

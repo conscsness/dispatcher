@@ -144,9 +144,19 @@ def swap(stage, target):
             raise Stop(f"{d} is in the way. Move it, then update again.")
     try:
         copy_tree(stage, new)
-        for n in KEEP:
-            if os.path.isfile(os.path.join(target, n)):
-                shutil.copyfile(os.path.join(target, n), os.path.join(new, n))
+        try:                                           # what the old version itself brought: never carried into the new one
+            with open(os.path.join(target, "manifest.json"), encoding="utf-8") as f:
+                was = {str(x).split("/")[0] for x in json.load(f).get("files", {})}
+        except (OSError, ValueError, AttributeError):
+            was = set()
+        for n in os.listdir(target):                   # the user's own files in the program folder go along, whatever they are
+            a, b = os.path.join(target, n), os.path.join(new, n)
+            if os.path.lexists(b) or n in was or n == "__pycache__" or n.lower().endswith(".pyc"):
+                continue                               # the program's own (old modules included): only the new ones stay
+            if os.path.isdir(a) and not os.path.islink(a):
+                shutil.copytree(a, b, symlinks=True)
+            else:
+                shutil.copy2(a, b, follow_symlinks=False)
         v = selfcheck.verify(new) or {}
         bad = (v.get("missing") or []) + (v.get("changed") or []) if v else ["manifest.json"]
         if bad:

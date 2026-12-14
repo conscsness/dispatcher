@@ -5,7 +5,7 @@ The plugin (plugin/src/dispatcher.cpp) opens ONE local connection to this progra
 answered with 101; from then on both sides send lines of UTF-8 text.
 
 plugin -> program, one JSON object per line
-    {"hello":{"ver":"1.0.0","xp":12404,"sdk":440,"os":"win"}}
+    {"hello":{"ver":"1.0.2","xp":12404,"sdk":440,"os":"win"}}
     {"t":<ms>,"flight":1,"v":{"<dataref>":<value>, ...},"miss":["<dataref>", ...]}     ten times a second;
         "v" holds only what changed. Byte datarefs are base64, arrays are lists: as X-Plane's web API gives them.
     {"ask":"WX"}                     a button in the plugin's window

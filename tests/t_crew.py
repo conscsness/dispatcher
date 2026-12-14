@@ -118,6 +118,14 @@ FIXED = {"dir": ("dir", dict(dirOk=False, found="D:\\X")), "port": ("xp", dict(s
          "boardHold": ("time", dict(live={"gated": True})), "mcduTx": ("msg", dict(features={"mcduTx": False}, deskWhy="off")), "twoway": ("ask", dict(features={"twoway": False})),
          "link": ("msg", dict(deskWhy="aircraft")), "callsign": ("msg", dict(callsignSrc="toliss", toliss=False)), "page_ofp": ("plan", dict(ofp="error")), "page_fms": ("fms", dict(fmsFile=None))}
 check("4 updates are no longer in the troubleshooter (the chip beside the clock)", ("update" in doctor.FIXES, any(x["id"] == "update" for x in run(update={"version": "9.0.0"}))), (False, False))
+OLDXP = dict(state="api_off", plugin={"file": "ok", "on": True, "live": False})
+check("4 an X-Plane too old for the web interface is named, with what to do", [(one("xp", version=v, **OLDXP)["say"].startswith("This X-Plane is version"), "Update X-Plane" in " ".join(one("xp", version=v, **OLDXP)["steps"])) for v in ("12.0.9", "12.1.3", "12.1.4", "12.4.5", None, "junk")],
+      [(True, True), (True, True), (False, False), (False, False), (False, False), (False, False)])
+NOPLUG = dict(state="not_running", plugin={"file": "absent", "on": True, "live": False})
+check("4 the plugin could not be installed by itself: the reason is said, the button stays", ("Access is denied" in one("plug", pluginWhy="Not installed: Access is denied", **NOPLUG)["say"], one("plug", pluginWhy="Not installed: Access is denied", **NOPLUG)["fix"]["id"], "could not" in one("plug", **NOPLUG)["say"]), (True, "plugin_put", False))
+check("4 a repair that failed is never listed as a repair", [x["id"] for x in run(repairs=[])].count("rep"), 0)
+check("4 started from the downloaded folder, its own window blocked: Install is the way, nothing is called broken", [(one("app", win=True, windowFailed=True, installed=i)["st"], "double-click Install" in " ".join(one("app", win=True, windowFailed=True, installed=i)["steps"])) for i in (False, True)] + [one("app", win=False, windowFailed=True)["st"], doctor.first(run(win=True, windowFailed=True))],
+      [("tip", True), ("tip", False), "ok", None])
 check("4 every change the program may make is offered where it helps", {k: (one(i, **f)["fix"] or {}).get("id") for k, (i, f) in FIXED.items()}, {k: k for k in doctor.FIXES})
 check("4 X-Plane running: the plugin is never offered as a click, the steps start with closing it", (one("plug", plugin={"file": "absent", "on": True, "live": False})["fix"], one("plug", plugin={"file": "absent", "on": True, "live": False})["steps"][0]), (None, "Close X-Plane."))
 check("4 before X-Plane starts nothing is called broken", doctor.first(run(state="not_running", icao="", version=None, plugin={"file": "ok", "on": True, "live": False}, callsign=None, online=None, depNm=None, weather=None)), None)

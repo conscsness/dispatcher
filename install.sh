@@ -12,6 +12,7 @@ entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/dispatcher.desktop"
 if [ "${1:-}" = "--remove" ]; then
     rm -f -- "$entry"
     echo "Removed $entry"
+    echo "The plugin in X-Plane is not removed by this: with X-Plane closed, delete X-Plane 12/Resources/plugins/Dispatcher."
     echo "The program folder ($dir) and your logbook and settings (${XDG_DATA_HOME:-$HOME/.local/share}/Dispatcher) stay."
     exit 0
 fi

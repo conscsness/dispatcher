@@ -12,7 +12,7 @@ def check(name, got, want=True):
     (passes if ok else fails).append(name)
 
 
-def program(d, version, extra=None):
+def program(d, version, extra=None, user=None):
     """A Dispatcher folder with its manifest; the files say which version they are."""
     files = {"Dispatcher.pyw": f"VERSION = '{version}'\n".encode(), "index.html": version.encode(), os.path.join("globe", "a.jpg"): b"j" * 100}
     files.update(extra or {})
@@ -23,6 +23,10 @@ def program(d, version, extra=None):
     m = {"app": "Dispatcher", "version": version, "files": {n.replace(os.sep, "/"): hashlib.sha256(b).hexdigest() for n, b in files.items()}}
     with open(os.path.join(d, "manifest.json"), "w") as f:
         json.dump(m, f)
+    for n, b in (user or {}).items():                 # what the user put there himself: on no list
+        os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
+        with open(os.path.join(d, n), "wb") as f:
+            f.write(b)
     for n in ("selfcheck.py", "updater.py"):          # the stage runs its own copies
         shutil.copyfile(os.path.join(ROOT, n), os.path.join(d, n))
     return d
@@ -50,15 +54,18 @@ def result(data):
 
 
 TMP = tempfile.mkdtemp(prefix="dsp_updr_")
-target = program(os.path.join(TMP, "apps", "Dispatcher"), "1.0.0", {"pilot.local.json": b'{"first":"me"}', "old_only.py": b"gone"})
+target = program(os.path.join(TMP, "apps", "Dispatcher"), "1.0.0", {"old_only.py": b"gone", "old_asset.dat": b"old program file"},
+                 {"pilot.local.json": b'{"first":"me"}', "my notes.txt": b"mine", os.path.join("my liveries", "a.png"): b"png", "my_script.py": b"# mine"})
 stage = program(os.path.join(TMP, "data", "update", "stage"), "1.1.0")
 data = os.path.join(TMP, "data")
 
 # ── 1. the normal case ──
 rc = run_apply(stage, target, data, dead_pid())
 check("1 done: the folder holds the new version", (rc, ver(target)), (0, "1.1.0"))
-check("1 a file only the old version had is gone (no mix of versions)", os.path.exists(os.path.join(target, "old_only.py")), False)
+check("1 files only the old version had are gone, a module and a data file (no mix of versions)", (os.path.exists(os.path.join(target, "old_only.py")), os.path.exists(os.path.join(target, "old_asset.dat"))), (False, False))
 check("1 the user's own file in the folder went along", open(os.path.join(target, "pilot.local.json")).read(), '{"first":"me"}')
+check("1 a script of the user's own in the program folder is kept too", os.path.exists(os.path.join(target, "my_script.py")), True)
+check("1 files and folders the user put into the program folder are still there", (open(os.path.join(target, "my notes.txt")).read(), os.path.isfile(os.path.join(target, "my liveries", "a.png"))), ("mine", True))
 check("1 nothing left beside it (no .update-old, no .update-new)", sorted(os.listdir(os.path.dirname(target))), ["Dispatcher"])
 check("1 the result for the next start", (result(data)["ok"], result(data)["to"]), (True, "1.1.0"))
 log = open(os.path.join(data, "dispatcher.log")).read()

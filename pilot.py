@@ -7,17 +7,23 @@ else from defaults(): no name, home base Toronto, no SimBrief account.
 "filesDir" (optional) is where the logbook export, the Volanta lists and the crash reports are kept.
 Without it: Documents/Dispatcher, and crash reports in the data folder.
 """
-import json, os, re, threading
+import json, os, re, secrets, threading
 
 import plat
 
 RANKS = ("FO", "CPT")
 ICAO = re.compile(r"[A-Z]{4}")
 SB_TYPE = re.compile(r"[A-Za-z0-9_]{2,40}")
+AIRLINE = re.compile(r"[A-Z]{3}")
+
+
+def random_airline():
+    """Three letters at random: this installation's own airline code, the start of every callsign."""
+    return "".join(secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ") for _ in range(3))
 
 
 def defaults():
-    return {"first": "", "last": "", "rank": "CPT", "home": "CYYZ", "simbrief": {"username": "", "pilotId": ""},
+    return {"first": "", "last": "", "rank": "CPT", "home": "CYYZ", "airline": "", "simbrief": {"username": "", "pilotId": ""},
             "types": {}, "filesDir": ""}
 
 
@@ -36,6 +42,8 @@ def clean(raw, base=None):
         v["rank"] = raw["rank"]
     if isinstance(raw.get("home"), str) and ICAO.fullmatch(raw["home"].strip().upper()):
         v["home"] = raw["home"].strip().upper()
+    if isinstance(raw.get("airline"), str) and AIRLINE.fullmatch(raw["airline"].strip().upper()):
+        v["airline"] = raw["airline"].strip().upper()
     sb = raw.get("simbrief")
     if isinstance(sb, dict):
         for k in ("username", "pilotId"):
@@ -67,23 +75,33 @@ class Pilot:
                     continue
             if isinstance(raw, dict):
                 self.v = clean(raw)
-                return self.v
-        self.v = defaults()
+                break
+        else:
+            self.v = defaults()
+        if not self.v["airline"]:                      # first start, or a file from before 1.0.2: drawn once and kept
+            self.v["airline"] = random_airline()
+            self._write(self.v)
         return self.v
+
+    def _write(self, v):
+        tmp = self.path + ".tmp"
+        try:
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(v, f, indent=1, ensure_ascii=False)
+            os.replace(tmp, self.path)
+            return ""
+        except OSError as e:
+            return "Not saved: " + (e.strerror or str(e))
 
     def save(self, raw):
         """"" or why not. The page sends what the Pilot window holds; types and filesDir are kept."""
         raw = {k: x for k, x in raw.items() if k not in ("types", "filesDir")} if isinstance(raw, dict) else {}
         with self.lock:
             v = clean(raw, self.v)
-            tmp = self.path + ".tmp"
-            try:
-                os.makedirs(os.path.dirname(self.path), exist_ok=True)
-                with open(tmp, "w", encoding="utf-8") as f:
-                    json.dump(v, f, indent=1, ensure_ascii=False)
-                os.replace(tmp, self.path)
-            except OSError as e:
-                return "Not saved: " + (e.strerror or str(e))
+            why = self._write(v)
+            if why:
+                return why
             self.v = v
         return ""
 

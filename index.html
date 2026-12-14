@@ -1661,7 +1661,7 @@ html.tablet .ofp-chip.upd-chip{display:none}   /* the tablet inside X-Plane: the
       <div class="cell"><div class="k">Rank</div><div class="v" id="pRole">Captain</div></div>
       <div class="cell"><div class="k">Seat</div><div class="v" id="pSeat">Left seat · PIC</div></div>
       <div class="cell"><div class="k">Airline</div><div class="v" id="pAirline">Virtual airline</div></div>
-      <div class="cell"><div class="k">Callsign</div><div class="v" id="pCall">ACA, per sector</div></div>
+      <div class="cell"><div class="k">Callsign</div><div class="v" id="pCall"></div></div>
       <div class="cell"><div class="k">Home base</div><div class="v" id="pHome">—</div></div>
       <div class="cell"><div class="k">Hubs</div><div class="v" id="pHub">YYZ · YUL · YVR</div></div>
     </div>
@@ -1675,6 +1675,7 @@ html.tablet .ofp-chip.upd-chip{display:none}   /* the tablet inside X-Plane: the
       <div><label for="pfLast">Last name</label><input id="pfLast" type="text" maxlength="40" spellcheck="false"></div>
       <div><label for="pfRank">Rank</label><select id="pfRank"><option value="CPT">Captain</option><option value="FO">First Officer</option></select></div>
       <div><label for="pfHome">Home base</label><select id="pfHome"></select></div>
+      <div><label for="pfAir">Airline code (3 letters, starts every callsign)</label><div style="display:flex;gap:6px"><input id="pfAir" type="text" maxlength="3" spellcheck="false" style="text-transform:uppercase;flex:1;min-width:0"><button class="btn ghost sm" type="button" id="pfAirNew" style="width:auto;padding:0 12px" title="Draw three new letters at random">Random</button></div></div>
       <div><label for="pfUser">SimBrief username</label><input id="pfUser" type="text" spellcheck="false"></div>
       <div><label for="pfPid">SimBrief pilot ID</label><input id="pfPid" type="text" inputmode="numeric" spellcheck="false"></div>
       <button class="btn ghost sm" type="submit" id="pfSave">Save</button>
@@ -1750,6 +1751,7 @@ html.tablet .ofp-chip.upd-chip{display:none}   /* the tablet inside X-Plane: the
         <label class="tog"><input type="checkbox" data-k="crewSeat"><span>Hide planning and filing once the flight is planned and the crew is aboard</span></label>
         <label class="tog"><input type="checkbox" data-k="doctor"><span>Look for problems in the background</span></label>
         <label class="tog"><input type="checkbox" data-k="autoRepair"><span>Repair by itself what cannot do harm (X-Plane folder, plugin, damaged settings)</span></label>
+        <label class="tog"><input type="checkbox" data-k="crashWatch"><span>Windows: after an X-Plane crash, keep its logs and Windows' crash record in the Dispatcher data folder (nothing is sent anywhere)</span></label>
         <label class="tog"><input type="checkbox" data-k="updateCheck"><span>Look for a new version once a day (asks github.com, installs nothing by itself)</span></label>
         <label class="tog"><input type="checkbox" data-k="inEngines"><span>IN waits for engines or beacon off (time: parking brake set)</span></label>
       </div>
@@ -3312,7 +3314,7 @@ const PILOT = {
   get side(){ return this.rank === 'CPT' ? 'left seat' : 'right seat'; },
   get seat(){ return this.rank === 'CPT' ? 'Left seat · PIC' : 'Right seat · SIC'; },
   get crew(){ return (this.rank + ' ' + this.first + ' ' + this.last).replace(/\s+/g, ' ').trim(); },
-  homeIcao:'CYYZ', hubIcao:['CYYZ','CYUL','CYVR'], airlineIcao:'ACA',
+  homeIcao:'CYYZ', hubIcao:['CYYZ','CYUL','CYVR'], airlineIcao:'DSP',   /* this install's own code comes from the server (pilot.json), drawn at random once */
   simbrief:{ username:'', pilotId:'' },
   types:{}                                              /* own SimBrief airframes: { A321:'<airframe ID>' } */
 };
@@ -3321,6 +3323,7 @@ function pilotTake(j){
   var p = j && j.pilot; if (!p) return;
   PILOT.first = p.first || ''; PILOT.last = p.last || ''; PILOT.rank = p.rank === 'CPT' ? 'CPT' : 'FO';
   if (p.home && ROUTES[p.home]) PILOT.homeIcao = p.home;
+  if (/^[A-Z]{3}$/.test(p.airline || '')) PILOT.airlineIcao = p.airline;
   PILOT.simbrief.username = (p.simbrief && p.simbrief.username) || ''; PILOT.simbrief.pilotId = (p.simbrief && p.simbrief.pilotId) || '';
   PILOT.types = p.types || {}; PILOT_PC.logbook = j.logbook || ''; PILOT_PC.volanta = !!j.volanta;
 }
@@ -3684,7 +3687,8 @@ function freightKg(acKey, pax, long, rnd){
 }
 
 /* ══ CALLSIGN SCHEME ══════════════════════════════════════════════════════════
-   Every flight is ACA — the airline's ICAO callsign — and the suffix says where
+   Every flight starts with this install's own three-letter airline code (XYZ below;
+   drawn at random once, changeable in the Pilot window) and the suffix says where
    the sector runs.
 
    An ICAO flight-plan callsign is at most 7 characters (SimBrief cuts the
@@ -3694,16 +3698,16 @@ function freightKg(acKey, pax, long, rnd){
    Within North America both are read off the telephone map:
      flight number  first two digits of the departure area code ·
                     first digit of the arrival area code
-     callsign       ACA · departure city letter · those two digits ·
+     callsign       XYZ · departure city letter · those two digits ·
                     arrival city letter
-     CYOW (Ottawa, 613) → CYYZ (Toronto, 416)  =  AC 614 · ACAO61T
-   Flip the route and the rule flips with it: CYYZ → CYOW = AC 416 · ACAT41O.
+     CYOW (Ottawa, 613) → CYYZ (Toronto, 416)  =  XY 614 · XYZO61T
+   Flip the route and the rule flips with it: CYYZ → CYOW = XY 416 · XYZT41O.
 
    Beyond North America the area-code map runs out, so the flight number is a
    three-digit serial and the callsign marks the two countries:
-     outbound from Canada  ACA · X · first two serial digits · arrival country
-     returning to Canada   ACA · departure country · first two serial digits · X
-     CYYZ → EGLL = AC 472 · ACAX47U        EGLL → CYYZ = AC 631 · ACAU63X
+     outbound from Canada  XYZ · X · first two serial digits · arrival country
+     returning to Canada   XYZ · departure country · first two serial digits · X
+     CYYZ → EGLL = XY 472 · XYZX47U        EGLL → CYYZ = XY 631 · XYZU63X
    The serial is drawn once when the sector is assigned and then travels with
    the release, so it never changes underneath a flight plan already filed.
    Since 2 Dec 2026 new releases take their number and callsign from ROUTE IDENTS
@@ -3784,17 +3788,18 @@ function twoDigits(code){
 function firstDigit(code){ return String(code || 0)[0] || '0'; }
 function serial3(){ return String(Math.floor(Math.random() * 900) + 100); }
 
-/* 7 characters, always: ACA + 4. */
+/* 7 characters, always: the airline code + 4. The flight number's two letters are the code's first two. */
+function fltPrefix(cs){ return (/^[A-Z]{3}/.test(cs || '') ? cs : PILOT.airlineIcao).slice(0, 2); }
 function callsignFor(dep, dest, serial){
   if (inNANP(dep) && inNANP(dest)){
     const d = dialOf(dep), a = dialOf(dest);
-    return 'ACA' + d[1] + twoDigits(d[0]) + a[1];
+    return PILOT.airlineIcao + d[1] + twoDigits(d[0]) + a[1];
   }
   const n2 = String(serial || serial3()).slice(0, 2);
-  if (isCanadian(dep))  return 'ACA' + 'X' + n2 + nationLetter(dest);
-  if (isCanadian(dest)) return 'ACA' + nationLetter(dep) + n2 + 'X';
+  if (isCanadian(dep))  return PILOT.airlineIcao + 'X' + n2 + nationLetter(dest);
+  if (isCanadian(dest)) return PILOT.airlineIcao + nationLetter(dep) + n2 + 'X';
   /* Neither end is home: mark both countries and keep the same shape. */
-  return 'ACA' + nationLetter(dep) + n2 + nationLetter(dest);
+  return PILOT.airlineIcao + nationLetter(dep) + n2 + nationLetter(dest);
 }
 
 /* The numeric flight number SimBrief files as AC + number. */
@@ -3823,7 +3828,7 @@ function csOf(R){
                     the alphabetically lower ICAO flies it, the other direction the
                     next odd number. The pair's slot comes from a hash of the pair, so
                     a route added later moves no existing number unless it collides.
-     callsign       the shape above (ACA + 4 characters), its two digits stepped on
+     callsign       the shape above (airline code + 4 characters), its two digits stepped on
                     until no other route has it; outside North America the two digits
                     start from the flight number.
    Releases already issued keep the number and callsign they were issued with. */
@@ -3870,7 +3875,7 @@ const ROUTE_IDENT = (function(){
       dd = parseInt(id.flt.slice(0, 2), 10) || 0;
     }
     for (var i = 0; i < 100; i++){
-      var cs = 'ACA' + String(head).toUpperCase() + String((dd + i) % 100).padStart(2, '0') + String(tail).toUpperCase();
+      var cs = PILOT.airlineIcao + String(head).toUpperCase() + String((dd + i) % 100).padStart(2, '0') + String(tail).toUpperCase();
       if (!usedCs[cs]){ usedCs[cs] = true; id.cs = cs; return; }
     }
   });
@@ -4311,7 +4316,7 @@ function renderRelease(R){
   return [
 'DISPATCH RELEASE',
 rule,
-'Flight:     AC ' + fltOf(R),
+'Flight:     ' + fltPrefix(csOf(R)) + ' ' + fltOf(R),
 'Callsign:   ' + csOf(R),
 'Aircraft:   ' + R.acLabel + '  ·  ' + R.acCode,
 'Route:      ' + R.dep + ' → ' + R.dest,
@@ -4358,7 +4363,7 @@ function showError(msg, fixes){
 function releaseSheet(R){
   const cell = function(k, v, more, cls){ return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + k + '</dt><dd>' + esc(v) + (more ? ' <small>' + esc(more) + '</small>' : '') + '</dd></div>'; };
   const std = stdText(R), rows = [
-    cell('Flight', 'AC ' + fltOf(R)), cell('Callsign', csOf(R)),
+    cell('Flight', fltPrefix(csOf(R)) + ' ' + fltOf(R)), cell('Callsign', csOf(R)),
     cell('Aircraft', R.acLabel), cell('Departure (STD)', std || 'Not set', !std ? '' : R.stdOfp ? 'SimBrief' : 'planned'),
     cell('Passengers', R.pax + ' of ' + R.cap, Math.round(R.lf * 100) + '%'), cell('Freight', typeof R.freight !== 'number' ? 'Not known' : R.freight ? commas(R.freight) + ' kg' : 'None'),
     cell('Distance', commas(R.nm) + ' NM', commas(Math.round(R.nm * 1.852)) + ' km'), cell('Block time', hhmm(R.hrs)),
@@ -4639,7 +4644,7 @@ function simbriefFileURL(R){
   let em = Math.round((R.nm / SPD[R.acKey] - eh) * 60);
   if (em === 60){ eh++; em = 0; }
   const q = {
-    airline:PILOT.airlineIcao,
+    airline:(/^[A-Z]{3}/.test(csOf(R) || '') ? csOf(R).slice(0, 3) : PILOT.airlineIcao),   /* the release's own code: one issued before the code changed stays whole */
     fltnum:fltOf(R),
     type:(PILOT.types && PILOT.types[R.acKey]) || SB_TYPE[R.acKey] || (typeof acIcao === 'function' ? acIcao(R.acKey) : ''),
     orig:R.dep, dest:R.dest,
@@ -4956,6 +4961,7 @@ function paintProfile(){
   $('pPid').textContent = PILOT.simbrief.pilotId || 'not set';
   $('pilotSub').textContent = 'Pilot ID ' + (PILOT.simbrief.pilotId || '—') + ' · Base ' + PILOT.homeIcao + ' · ' + PILOT.seat;
   $('pAirline').textContent = 'Virtual airline';
+  $('pCall').textContent = PILOT.airlineIcao + ', per sector';
   $('pHome').textContent = cityOf(PILOT.homeIcao) + ' · ' + PILOT.homeIcao;
   $('pHub').textContent = PILOT.hubIcao.map(function(i){ return i.slice(1); }).join(' · ');
 
@@ -5153,7 +5159,7 @@ function paintOFP(o){
   const bits = [o.acName || o.acType, o.reg, o.distance ? commas(o.distance) + ' NM' : null, ete]
                .filter(Boolean).join(' · ');
   card.className = 'ofp';
-  // ACA848 already contains the flight number; don't print it twice.
+  // XYZ848 already contains the flight number; don't print it twice.
   let head = o.callsign || '';
   if (o.flightNo && head.indexOf(String(o.flightNo)) === -1) head = (head + ' ' + o.flightNo).trim();
   card.innerHTML =
@@ -5290,17 +5296,19 @@ $('srcSave').addEventListener('click', function(){
 function pfFill(){
   $('pfFirst').value = PILOT.first; $('pfLast').value = PILOT.last; $('pfRank').value = PILOT.rank;
   if (!$('pfHome').options.length) $('pfHome').innerHTML = Object.keys(ROUTES).sort().map(function(k){ return '<option value="' + k + '">' + k + ' ' + esc(cityOf(k)) + '</option>'; }).join('');
-  $('pfHome').value = PILOT.homeIcao; $('pfUser').value = PILOT.simbrief.username; $('pfPid').value = PILOT.simbrief.pilotId;
+  $('pfHome').value = PILOT.homeIcao; $('pfAir').value = PILOT.airlineIcao; $('pfUser').value = PILOT.simbrief.username; $('pfPid').value = PILOT.simbrief.pilotId;
 }
 function pfSay(t, bad){ var m = $('pfMsg'); m.textContent = t; m.hidden = !t; m.classList.toggle('err', !!bad); }
 $('pilotForm').addEventListener('submit', function(e){
   e.preventDefault();
   var u = $('pfUser').value.trim(), id = $('pfPid').value.trim(), other = u !== PILOT.simbrief.username || id !== String(PILOT.simbrief.pilotId || '');
-  var p = { first:$('pfFirst').value.trim(), last:$('pfLast').value.trim(), rank:$('pfRank').value, home:$('pfHome').value, simbrief:{ username:u, pilotId:id } };
+  var p = { first:$('pfFirst').value.trim(), last:$('pfLast').value.trim(), rank:$('pfRank').value, home:$('pfHome').value, airline:$('pfAir').value.trim().toUpperCase(), simbrief:{ username:u, pilotId:id } };
+  if (!/^[A-Z]{3}$/.test(p.airline)){ pfSay('The airline code is three letters, A to Z.', true); return; }
   fetch('/pilot', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(p) }).then(function(r){ return r.json(); }).then(function(j){
     if (j.error){ pfSay(j.error, true); return; }
-    var wasHome = PILOT.homeIcao;
-    pilotTake(j); store.set(SB_KEY, JSON.stringify({ username:u, pilotId:id, proxy:sbProxy }));
+    var wasHome = PILOT.homeIcao, wasAir = PILOT.airlineIcao;
+    pilotTake(j);
+    if (PILOT.airlineIcao !== wasAir){ location.reload(); return; }   /* every sector's callsign is drawn again with the new code; an open release keeps its own */ store.set(SB_KEY, JSON.stringify({ username:u, pilotId:id, proxy:sbProxy }));
     $('sbUser').value = u; $('sbPid').value = id;
     if (PILOT.homeIcao !== wasHome && !store.get('ac.dep')) setDep(PILOT.homeIcao, false);
     paintPilot(); pfFill(); if (lastRelease) releaseInto($('output'), lastRelease); pfSay('Saved.');
@@ -5308,6 +5316,10 @@ $('pilotForm').addEventListener('submit', function(e){
   }, function(){ pfSay('Dispatcher does not answer. Restart it.', true); });
 });
 $('pilotBtn').addEventListener('click', function(){ pfSay(''); pfFill(); });
+$('pfAirNew').addEventListener('click', function(){
+  var c; do { c = ''; for (var i = 0; i < 3; i++) c += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[crypto.getRandomValues(new Uint8Array(1))[0] % 26]; } while (c === PILOT.airlineIcao);
+  $('pfAir').value = c;
+});
 
 /* ══ BRANDING ════════════════════════════════════════════════════════════════ */
 $('carrierLine').textContent = CARRIER_LINE;
@@ -5941,7 +5953,7 @@ function ldgPlace(rwy, pastM, offM, alignDeg, pitch, ias){
 function lbDetail(e){
   var d = [];
   if (e.source === 'volanta') d.push(e.volantaId ? 'From Volanta' : 'Imported from Volanta');
-  if (e.flt) d.push('AC ' + e.flt);
+  if (e.flt) d.push(fltPrefix(e.cs) + ' ' + e.flt);
   if (e.reg) d.push(e.reg);
   if (e.out || e.off || e.on || e['in'])
     d.push('OUT ' + (e.out || '—') + 'Z · OFF ' + (e.off || '—') + 'Z · ON ' + (e.on || '—') + 'Z · IN ' + (e['in'] || '—') + 'Z');
@@ -5987,7 +5999,7 @@ function paintFlown(){
   var body = $('flownBody');
   paintFlownMin(); paintVolBtn(); paintFlownMeta();
   if (!flown.length){
-    body.innerHTML = '';
+    body.innerHTML = '<div class="log-empty">No flights yet. A flight is logged here when it parks at the gate (IN).</div>';
     return;
   }
   var tb = 0, ta = 0, shown = FLOWN_SHOW ? flown.filter(function(e){ return flownKind(e) === FLOWN_SHOW; }) : flown;
@@ -6415,7 +6427,7 @@ function paintNext(){
   var N = rec.R, open = !!ffOpenRelease();
   box.hidden = false;
   box.innerHTML = '<div class="ac-next"><div class="nx-hd">Next assignment · pending</div>' +
-    '<div class="nx-leg">AC ' + esc(fltOf(N)) + ' · ' + esc(N.dep) + ' → ' + esc(N.dest) + '</div>' +
+    '<div class="nx-leg">' + esc(fltPrefix(csOf(N))) + ' ' + esc(fltOf(N)) + ' · ' + esc(N.dep) + ' → ' + esc(N.dest) + '</div>' +
     '<div class="nx-sub">' + esc(csOf(N)) + ' · ' + esc(FLEET[N.acKey] ? FLEET[N.acKey].short : N.acKey) +
     ' · STD ' + esc(stdText(N)) + ' · block ' + esc(hhmm(N.hrs)) + ' · ' + esc(N.pax) + ' pax</div>' +
     '<div class="nx-act"><button type="button" class="btn ghost sm" id="nxFile" title="Opens SimBrief with this leg prefilled">File in SimBrief</button>' +
@@ -9217,7 +9229,7 @@ function ldPaint(){
   if (!LD.big) return;
   var up = $('ldDlg').clientWidth < 700, sign = function(v){ return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); };
   $('ldBig').dataset.v = up ? '1' : '0';
-  $('ldBigHd').textContent = FLEET[type].label + (R ? ', AC ' + fltOf(R) + ' ' + R.dep + ' to ' + R.dest : '');
+  $('ldBigHd').textContent = FLEET[type].label + (R ? ', ' + fltPrefix(csOf(R)) + ' ' + fltOf(R) + ' ' + R.dep + ' to ' + R.dest : '');
   $('ldBigPh').textContent = (pax.about ? 'about ' : '') + pax.on + ' ' + of + ' aboard' + (said ? '. ' + said : '');
   ldFill(ldView($('ldBig'), up, type), type, pax, W, R);
   var col = function(h, rows){ return rows.length ? '<section><h3>' + h + '</h3>' + ldDl(rows) + '</section>' : ''; };
@@ -9371,7 +9383,7 @@ function docHtml(j, d){
       '<div class="doc-b">' + fix(now, true) + '<button type="button" class="btn ghost sm" data-again>Check again</button></div></section>';
   } else h = '<section class="doc-now good"><h3>Nothing is wrong</h3><p>' + (left ? '' : 'Everything that can be checked now works.') + '</p></section>';
   return h + '<ul class="doc-l">' + j.checks.map(function(q){
-    return '<li data-st="' + q.st + '"><i></i><b>' + esc(q.name) + '</b><span>' + esc(q.say) + '</span><em>' + DOC_WORD[q.st] + '</em>' +
+    return '<li data-st="' + esc(q.st) + '"><i></i><b>' + esc(q.name) + '</b><span>' + esc(q.say) + '</span><em>' + DOC_WORD[q.st] + '</em>' +
       (q !== now && (q.steps.length || q.fix) && q.st !== 'bad' ? '<div class="more">' + st(q.steps) + fix(q) + (q.fix && d.tried === q.fix.id && d.note ? '<p class="doc-err">' + esc(d.note) + '</p>' : '') + '</div>' : '') + '</li>';
   }).join('') + '</ul>';
 }
@@ -9413,17 +9425,18 @@ var SU = { j:null, seen:false };
 function suRows(j){
   var x = j.xplane, o = j.oans || [], ready = o.filter(function(a){ return a.state === 'ready'; }), plain = o.filter(function(a){ return a.state === 'plain'; }), other = o.filter(function(a){ return a.state === 'other'; });
   var names = function(a){ return a.map(function(q){ return q.aircraft; }).join(', '); };
+  var why = function(w){ return w ? 'It did not work: ' + w + '. Check that you may write in the X-Plane folder, then wait a minute.' : ''; };
   var later = j.autoRepair ? (j.running ? 'Close X-Plane once. Dispatcher then does it by itself.' : 'Dispatcher is doing it now. It takes up to a minute.') : 'Automatic repair is switched off. Use the Install button in Settings.';
   return [
-    { n:'1  X-Plane 12', st:x.found ? 'ok' : 'bad', say:x.found ? 'Found: ' + x.dir : 'Not found. Enter the folder that holds X-Plane in Settings, under X-Plane 12 connection.', act:x.found ? '' : 'settings' },
-    { n:'2  Plugin in X-Plane', st:j.plugin === 'ok' ? 'ok' : !x.found ? 'wait' : 'tip',
-      say:j.plugin === 'ok' ? 'Installed. In X-Plane: menu bar, Plugins, Dispatcher.' : !x.found ? 'After step 1.' : j.pluginRemoved ? 'You removed it. Put it back with Install in Settings.' : later, act:j.pluginRemoved ? 'settings' : '' },
+    { n:'1  X-Plane 12', st:x.found ? 'ok' : 'bad', say:x.found ? 'Found: ' + x.dir + ((j.others || []).length ? '. Another X-Plane 12 is in ' + j.others.join(', ') + ': to use that one, enter its folder in Settings, under X-Plane 12 connection.' : '') : 'Not found. Enter the folder that holds X-Plane in Settings, under X-Plane 12 connection.', act:x.found ? '' : 'settings' },
+    { n:'2  Plugin in X-Plane', st:j.plugin === 'ok' ? 'ok' : !x.found ? 'wait' : j.pluginWhy && !j.running ? 'bad' : 'tip',
+      say:j.plugin === 'ok' ? 'Installed. In X-Plane: menu bar, Plugins, Dispatcher.' : !x.found ? 'After step 1.' : j.pluginRemoved ? 'You removed it. Put it back with Install in Settings.' : j.plugin === 'none' ? 'The plugin files are missing from the Dispatcher folder. Install Dispatcher again.' : (!j.running && why(j.pluginWhy)) || later, act:j.pluginRemoved ? 'settings' : '' },
     { n:'3  Pilot', st:j.pilot ? 'ok' : 'tip', say:j.pilot ? 'Your name is on the release.' : 'Enter your name, rank and home base.', act:j.pilot ? '' : 'pilot' },
     { n:'4  SimBrief', st:j.simbrief ? 'ok' : 'tip', say:j.simbrief ? 'Your SimBrief account is set.' : 'Enter your SimBrief username or pilot ID. A SimBrief account is free.', act:j.simbrief ? '' : 'pilot' },
     { n:'5  Hoppie (optional)', st:j.hoppie ? 'ok' : 'tip', say:j.hoppie ? 'Code saved. Messages go out from station ' + (j.station || '') + '. Put the same code into each aircraft, below.' : 'For messages on the MCDU. The steps are below.', act:'' },
     { n:'6  Airport map (optional)', st:ready.length ? 'ok' : 'wait',
       say:ready.length ? 'ATC\'s taxi route is drawn on the navigation display\'s airport map in: ' + names(ready) + '. Open the map the way the ToLiss OANS plugin describes (menu bar, Plugins, ToLiss OANS).'
-        : plain.length ? 'The ToLiss OANS plugin is in: ' + names(plain) + '. ' + later
+        : plain.length ? 'The ToLiss OANS plugin is in: ' + names(plain) + '. ' + ((!j.running && why(j.oansWhy)) || later)
         : other.length ? 'Another version of the ToLiss OANS plugin is in: ' + names(other) + '. It was not changed: the taxi route works with version 0.4.55.'
         : 'Only with the free ToLiss OANS plugin 0.4.55 (Windows) in an aircraft\'s plugins folder: Dispatcher then draws ATC\'s taxi route on its airport map by itself. Without it, the taxi map is here in Dispatcher.', act:'' }];
 }

@@ -23,14 +23,19 @@ check("1 every program module is on the list", mods - set(setup.NEEDED), set())
 check("1 every picture of the globe is on the list", {os.path.join("globe", f) for f in os.listdir(os.path.join(APP, "globe"))} - set(setup.NEEDED), set())
 # ── pilot ──
 P, SEED = os.path.join(DATA, "pilot.json"), os.path.join(TMP, "seed.json")
-p = pilot.Pilot(P, SEED, DATA); check("2 new PC: blank, nothing written", (p.v, os.path.exists(P)), (pilot.defaults(), False))
+p = pilot.Pilot(P, SEED, DATA); AIR = p.v["airline"]
+check("2 new PC: blank but for its own airline code, drawn once and kept", ({k: x for k, x in p.v.items() if k != "airline"}, bool(pilot.AIRLINE.fullmatch(AIR)), json.load(open(P))["airline"] == AIR, pilot.Pilot(P, SEED, DATA).v["airline"] == AIR),
+      ({k: x for k, x in pilot.defaults().items() if k != "airline"}, True, True, True))
+check("2 the codes are random (20 new PCs, more than 15 different)", len({pilot.Pilot(os.path.join(TMP, f"n{i}", "pilot.json"), SEED, DATA).v["airline"] for i in range(20)}) > 15, True)
+os.remove(P)
 check("2 new PC: folders", (p.files_dir(), p.crash_dir()), (os.path.join(plat.documents(), "Dispatcher"), os.path.join(DATA, "crash_logs")))
 json.dump({"first": "A", "home": "CYOW", "types": {"A321": "1_2", "X": "a b"}, "filesDir": os.path.join(TMP, "f")}, open(SEED, "w"))
-p = pilot.Pilot(P, SEED, DATA); check("2 this PC's own file is used", (p.v["first"], p.v["home"], p.v["types"], p.crash_dir()), ("A", "CYOW", {"A321": "1_2"}, os.path.join(TMP, "f", "xp_crash_logs")))
+p = pilot.Pilot(P, SEED, DATA); AIR = p.v["airline"]; check("2 this PC's own file is used", (p.v["first"], p.v["home"], p.v["types"], p.crash_dir()), ("A", "CYOW", {"A321": "1_2"}, os.path.join(TMP, "f", "xp_crash_logs")))
 check("2 saving makes the folder and keeps airframes and folder", (p.save({"first": " Zoë\n ", "rank": "CPT", "home": "cyvr", "filesDir": "C:\\x", "types": {}, "simbrief": {"username": "z", "pilotId": 12}}), p.v),
-      ("", {"first": "Zoë", "last": "", "rank": "CPT", "home": "CYVR", "simbrief": {"username": "z", "pilotId": "12"}, "types": {"A321": "1_2"}, "filesDir": os.path.join(TMP, "f")}))
+      ("", {"first": "Zoë", "last": "", "rank": "CPT", "home": "CYVR", "airline": AIR, "simbrief": {"username": "z", "pilotId": "12"}, "types": {"A321": "1_2"}, "filesDir": os.path.join(TMP, "f")}))
 check("2 read back", pilot.Pilot(P, SEED, DATA).v, p.v)
 check("2 an emptied account stays empty", (p.save({"simbrief": {"username": "", "pilotId": ""}}), pilot.Pilot(P, SEED, DATA).v["simbrief"]), ("", {"username": "", "pilotId": ""}))
+check("2 the pilot's own code is taken, nonsense is not", [(p.save({"airline": x}), p.v["airline"])[1] for x in ("qfx", "AB", "A1C", 7, "WXYZ", "KLO")], ["QFX", "QFX", "QFX", "QFX", "QFX", "KLO"])
 check("2 nonsense changes nothing", [(p.save(x), p.v["home"], p.v["rank"]) for x in (None, [], {"home": "X", "rank": 3, "first": 5, "simbrief": "q"})], [("", "CYVR", "CPT")] * 3)
 open(P, "w").write("{broken"); check("2 a damaged file: this PC's file, else blank", pilot.Pilot(P, SEED, DATA).v["first"], "A")
 check("2 Linux Documents", (plat.documents(False, {"HOME": TMP}), os.makedirs(os.path.join(TMP, "Documents")), plat.documents(False, {"HOME": TMP})), (TMP, None, os.path.join(TMP, "Documents")))

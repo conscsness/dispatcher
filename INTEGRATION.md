@@ -13,7 +13,7 @@ At every start Dispatcher writes `integration.json` into its data folder:
 | Linux   | `~/.local/share/Dispatcher` (or `$XDG_DATA_HOME/Dispatcher`) |
 
 ```json
-{"app": "Dispatcher", "version": "1.0.1", "apiVersion": 1, "port": 8797, "api": "http://127.0.0.1:8797/api/v1",
+{"app": "Dispatcher", "version": "1.0.2", "apiVersion": 1, "port": 8797, "api": "http://127.0.0.1:8797/api/v1",
  "tokenFile": "<data folder>/integration.token", "pid": 1234, "started": 1797056531}
 ```
 

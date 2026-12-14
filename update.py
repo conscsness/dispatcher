@@ -15,6 +15,7 @@ The hand-over is a contract every later version keeps:
   <python of the new package> <stage>/updater.py apply <program folder> <data folder> <process id> <old version> <new version>
 """
 import hashlib, json, os, re, shutil, stat, sys, threading, time, urllib.request, zipfile
+import ed25519
 
 REPO = "conscsness/dispatcher"
 INFO_URL = f"https://raw.githubusercontent.com/{REPO}/main/update.json"
@@ -23,7 +24,23 @@ BASE = r"^https://github\.com/" + re.escape(REPO) + r"/releases/download/v(?P<v>
 DOWNLOAD = re.compile(BASE + r"Setup\.exe$")
 PACKAGE = {"windows": re.compile(BASE + r"Windows\.zip$"), "linux": re.compile(BASE + r"Linux\.zip$")}
 PAGE = re.compile(r"^https://github\.com/" + re.escape(REPO) + r"/releases(/tag/v[0-9.]+)?/?$")
-EVERY_S, MAX_INFO, MAX_SETUP = 24 * 3600, 20000, 200 * 1024 * 1024
+EVERY_S, RETRY_S, MAX_INFO, MAX_SETUP = 24 * 3600, 3600, 20000, 200 * 1024 * 1024
+# update.json is signed (Ed25519). This is the public half; the private key is on the publisher's computer only, never
+# in the repository. Without a valid signature a newer version is still announced, but only with a link to the release
+# page: nothing is downloaded or installed by a click.
+PUBLIC_KEY = bytes.fromhex("01cb186248b6594fa1dea504183a852cc8cda27d9a7b9ed21726ccbf0d710410")
+
+
+def signed_bytes(raw):
+    """What the signature covers: everything but "sig", in one fixed spelling."""
+    return json.dumps({k: v for k, v in raw.items() if k != "sig"}, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+
+
+def signature_ok(raw, key=None):
+    sig = raw.get("sig")
+    if not isinstance(sig, str) or not re.fullmatch(r"[0-9a-f]{128}", sig):
+        return False
+    return ed25519.verify(key or PUBLIC_KEY, signed_bytes(raw), bytes.fromhex(sig))
 MAX_PACKAGE, MAX_UNPACKED, MAX_FILES = 200 * 1024 * 1024, 600 * 1024 * 1024, 5000
 TOP = "Dispatcher/"                                    # every package holds one folder of that name
 UA = {"User-Agent": "Dispatcher-update"}
@@ -48,7 +65,7 @@ def _file(d, rx, version):
     return {"url": d["url"], "sha256": d["sha256"], "size": size if isinstance(size, int) and 0 < size <= MAX_PACKAGE else None}
 
 
-def clean(raw, mine):
+def clean(raw, mine, key=None):
     """The update file as this program trusts it, or None: a newer version, addresses only in this repository."""
     if not isinstance(raw, dict) or number(raw.get("version")) is None or number(mine) is None:
         return None
@@ -57,11 +74,11 @@ def clean(raw, mine):
     v = raw["version"]
     out = {"version": v, "notes": str(raw.get("notes") or "")[:200],
            "page": raw["page"] if isinstance(raw.get("page"), str) and PAGE.match(raw["page"]) else RELEASES,
-           "windows": None, "packages": {}}
+           "windows": None, "packages": {}, "signed": signature_ok(raw, key)}
     w = _file(raw.get("windows"), DOWNLOAD, v)
     if w:
         out["windows"] = {"url": w["url"], "sha256": w["sha256"]}
-    p = raw.get("packages")
+    p = raw.get("packages") if out["signed"] else None      # a click installs only what the publisher signed
     for k, rx in PACKAGE.items():
         f = _file(p.get(k) if isinstance(p, dict) else None, rx, v)
         if f:
@@ -121,11 +138,11 @@ def check_stage(stage, version, verify):
 
 
 class Checker:
-    def __init__(self, version, on_fn, log, opener=None, fetcher=None):
-        self.version, self.on_fn, self.log = version, on_fn, log
+    def __init__(self, version, on_fn, log, opener=None, fetcher=None, key=None):
+        self.version, self.on_fn, self.log, self.key = version, on_fn, log, key
         self.open = opener or (lambda url, limit: self._get(url, limit))
         self.fetch = fetcher or self._download
-        self.found, self.at, self.lock = None, 0.0, threading.Lock()
+        self.found, self.next, self.lock = None, 0.0, threading.Lock()
         self.job = {"state": "idle", "done": 0, "size": 0, "error": ""}    # what the page shows while it runs
 
     @staticmethod
@@ -159,18 +176,20 @@ class Checker:
         """At most once a day, and only when the switch is on. A failed look changes nothing and is not an error."""
         now = time.time() if now is None else now
         with self.lock:
-            if not self.on_fn() or (now - self.at < EVERY_S and not force):
+            if not self.on_fn() or (now < self.next and not force):
                 return self.found
-            self.at = now
+            self.next = now + EVERY_S
         try:
-            found = clean(json.loads(self.open(INFO_URL, MAX_INFO).decode("utf-8")), self.version)
+            found = clean(json.loads(self.open(INFO_URL, MAX_INFO).decode("utf-8")), self.version, self.key)
         except Exception as e:                        # offline, no file yet, not JSON
             self.log(f"update check: nothing read ({type(e).__name__})")
+            with self.lock:
+                self.next = now + RETRY_S                 # offline or a hiccup: again in an hour, not tomorrow
             return self.found
         with self.lock:
             self.found = found
         if found:
-            self.log(f"update check: version {found['version']} is available")
+            self.log(f"update check: version {found['version']} is available" + ("" if found["signed"] else " (not signed: release page only)"))
         return found
 
     def view(self):

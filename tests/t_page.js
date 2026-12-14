@@ -21,6 +21,7 @@ function grab(decl){
   return m < 0 ? rest : rest.slice(0, m + 1);
 }
 function load(decls, extra){
+  if (decls.indexOf('function fltPrefix(') < 0 && decls.indexOf('function callsignFor(') < 0) extra = (extra || '') + '\n' + grab('function fltPrefix(');   /* used by every panel that prints a flight number */
   return new Function((extra || '') + '\n' + decls.map(grab).join('\n') +
     '\nreturn {' + decls.map(function(d){ return d.match(/(?:function|const|var)\s+(\w+)/)[1]; }).join(',') + '};')();
 }
@@ -139,7 +140,7 @@ check('9 single-digit day is padded', SB.sbDate({ std:Date.parse('2027-01-05T08:
 /* ── 12. route idents (2 Dec 2026): one flight number and one callsign per route ── */
 const RI = load(['const ROUTES', 'const DIAL', 'const NATION', 'function nationOf(', 'function nationLetter(', 'function inNANP(',
   'function isCanadian(', 'function dialOf(', 'function twoDigits(', 'function firstDigit(', 'function serial3(',
-  'function callsignFor(', 'function flightNumberFor(', 'const ROUTE_IDENT', 'function routeIdent(']);
+  'function callsignFor(', 'function flightNumberFor(', 'const ROUTE_IDENT', 'function routeIdent('], "var PILOT = { airlineIcao:'QFX' };");
 (function(){
   const keys = [], groupOf = { A321:'M', A330:'M', XLR:'M', Q400:'X' };
   Object.keys(RI.ROUTES).forEach(function(a){ Object.keys(RI.ROUTES[a]).forEach(function(t){
@@ -154,8 +155,9 @@ const RI = load(['const ROUTES', 'const DIAL', 'const NATION', 'function nationO
   });
   check('12 no flight number is used by two routes', dupF, []);
   check('12 no callsign is used by two routes', dupC, []);
-  const shape = Object.keys(RI.ROUTE_IDENT).filter(function(k){ return !/^ACA[A-Z0-9]{4}$/.test(RI.ROUTE_IDENT[k].cs); });
-  check('12 every callsign is ACA + 4 characters (7 in all)', shape, []);
+  const shape = Object.keys(RI.ROUTE_IDENT).filter(function(k){ return !/^QFX[A-Z0-9]{4}$/.test(RI.ROUTE_IDENT[k].cs); });
+  check('12 every callsign is this install\'s airline code + 4 characters (7 in all)', shape, []);
+  check('12 no callsign and no flight prefix of a real airline is written in the page', /'ACA'|'AC '|>AC </.test(script), false);
   const range = Object.keys(RI.ROUTE_IDENT).filter(function(k){
     const n = +RI.ROUTE_IDENT[k].flt; return k.slice(-1) === 'M' ? !(n >= 100 && n <= 999) : !(n >= 8000 && n <= 8999); });
   check('12 mainline 100-999, Express (Q400) 8000-8999', range, []);
@@ -169,7 +171,7 @@ const RI = load(['const ROUTES', 'const DIAL', 'const NATION', 'function nationO
   check('12 not in the network: null (the release falls back to the old rule)', RI.routeIdent('CYUL', 'ZZZZ', 'A321'), null);
   const again = load(['const ROUTES', 'const DIAL', 'const NATION', 'function nationOf(', 'function nationLetter(', 'function inNANP(',
     'function isCanadian(', 'function dialOf(', 'function twoDigits(', 'function firstDigit(', 'function serial3(',
-    'function callsignFor(', 'function flightNumberFor(', 'const ROUTE_IDENT', 'function routeIdent(']);
+    'function callsignFor(', 'function flightNumberFor(', 'const ROUTE_IDENT', 'function routeIdent('], "var PILOT = { airlineIcao:'QFX' };");
   check('12 the same table on every load', JSON.stringify(again.ROUTE_IDENT) === JSON.stringify(RI.ROUTE_IDENT), true);
 })();
 

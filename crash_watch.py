@@ -181,6 +181,7 @@ def afmf_flag(path=GMDB):
 class Watcher:
     def __init__(self, xp_dir, out_dir, log=print, running=None, poll=3.0,
                  events=windows_events, wer=wer_reports, snapshot=settings):
+        self.enabled = lambda: True
         self.xp, self.out, self.log, self.poll = xp_dir, out_dir, log, poll
         self.running = running or (lambda: False)
         self.events, self.wer, self.snapshot = events, wer, snapshot
@@ -318,12 +319,14 @@ class Watcher:
 
     def run(self):
         while not self.stop.is_set():
-            try: self.tick()
+            try:
+                if self.enabled(): self.tick()
             except Exception as ex: self.log(f"crash watch error: {ex}")
             self.stop.wait(self.poll)
 
 
-def start(xp_dir, out_dir, log=print, running=None):
+def start(xp_dir, out_dir, log=print, running=None, enabled=None):
     w = Watcher(xp_dir, out_dir, log, running)
+    w.enabled = enabled or (lambda: True)              # the Settings switch; off: nothing is read or copied
     threading.Thread(target=w.run, daemon=True, name="crash_watch").start()
     return w

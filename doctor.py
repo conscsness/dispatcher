@@ -21,6 +21,15 @@ def same_type(want, have):
     return want == have or any(want in s and have in s for s in SAME)
 
 
+def old_xplane(v):
+    """X-Plane before 12.1.4 has no web interface Dispatcher can use (developer.x-plane.com: Web API v2 came with 12.1.4)."""
+    try:
+        n = tuple(int(x) for x in str(v).split(".")[:3])
+    except ValueError:
+        return False
+    return len(n) >= 2 and n[0] == 12 and (n + (0,))[:3] < (12, 1, 4)
+
+
 def run(c):
     out = []
 
@@ -41,6 +50,14 @@ def run(c):
         add("app", "Dispatcher", "bad", "It cannot save in its data folder: " + str(c.get("data")),
             ["Check that the drive is not full.", "Check that you may write in that folder.",
              "Close Dispatcher and open it again."])
+    elif c.get("win") and c.get("windowFailed") and not c.get("installed"):
+        # started straight from the downloaded folder: Windows blocks parts of a download until it is installed
+        add("app", "Dispatcher", "tip", "Running in a browser window: its own window could not open from the downloaded folder.",
+            ["Close Dispatcher.", "In the Dispatcher folder, double-click Install. It installs Dispatcher for your user.",
+             "Start Dispatcher from the Desktop or the Start menu."])
+    elif c.get("win") and c.get("windowFailed"):
+        add("app", "Dispatcher", "tip", "Running in a browser window: its own window could not open.",
+            ["Close Dispatcher and open it again.", "Still a browser window: install Dispatcher again with its Setup file. Your logbook and settings stay."])
     else:
         add("app", "Dispatcher", "ok", "Running, data is saved")
     fc = c.get("files")
@@ -48,7 +65,8 @@ def run(c):
         bad = (fc.get("missing") or []) + (fc.get("changed") or [])
         add("files", "Program files", "bad", f"{len(bad)} of the program's files are missing or damaged: " + ", ".join(bad[:5]) +
             (" and more" if len(bad) > 5 else "") + ".",
-            ["Download Dispatcher again.", "Run Install from the new download. Your logbook and settings stay."])
+            ["Download Dispatcher again from its release page.", "Windows: run the Setup file. Linux: extract the zip over this folder and run sh install.sh.",
+             "Your logbook and settings stay."])
     elif fc:
         add("files", "Program files", "ok", f"All present and unchanged (version {fc.get('version')})")
     rep = c.get("repairs") or []
@@ -82,6 +100,9 @@ def run(c):
         add("xp", "X-Plane", "bad", f"Nothing answers on port {c.get('port')}. X-Plane answers on port {c['otherPort']}.",
             fix=("port", f"Use port {c['otherPort']}"),
             alt=["Open Settings, then X-Plane 12 connection.", f"Type {c['otherPort']} as web server port. Click Save."])
+    elif state == "api_off" and old_xplane(c.get("version")):
+        add("xp", "X-Plane", "bad", f"This X-Plane is version {c['version']}. Dispatcher needs X-Plane 12.1.4 or later.",
+            ["Update X-Plane: start its installer and choose Update X-Plane, or let Steam update it.", "Start X-Plane again."])
     else:
         add("xp", "X-Plane", "bad", "X-Plane refuses the connection." if state == "blocked"
             else f"X-Plane runs, but does not answer on port {c.get('port')}.",
@@ -98,8 +119,9 @@ def run(c):
             ["Copy the folder named plugin again from your Dispatcher download."])
     elif plug.get("file") in ("absent", "old"):
         word = "Install" if plug["file"] == "absent" else "Update"
-        add("plug", "Plugin", "tip", "Not installed. The window in X-Plane needs it." if word == "Install"
-            else "The installed plugin is not the one that belongs to this version.",
+        add("plug", "Plugin", "tip", ("Not installed. The window in X-Plane needs it." if word == "Install"
+            else "The installed plugin is not the one that belongs to this version.") +
+            (f" Dispatcher could not put it there by itself: {c['pluginWhy']}." if c.get("pluginWhy") and not running else ""),
             ["Close X-Plane.", f"Come back here and click {word}.", "Start X-Plane again."] if running else [],
             None if running else ("plugin_put", word))
     elif plug.get("on") is False:

@@ -15,10 +15,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plat, xplink  # noqa: E402
 
-NAME, VERSION = "Dispatcher", "1.0.1"
+NAME, VERSION = "Dispatcher", "1.0.2"
 KEY = os.environ.get("ACD_SETUP_KEY") or r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Dispatcher"   # tests use another
 MARK = "installed-by-setup.txt"                        # only a folder with this file is ever removed
-MODULES = ["Dispatcher.pyw", "acars.py", "crash_watch.py", "doctor.py", "integrations.py", "oans.py", "pilot.py", "plat.py", "pluglink.py",
+MODULES = ["Dispatcher.pyw", "acars.py", "crash_watch.py", "doctor.py", "ed25519.py", "integrations.py", "oans.py", "pilot.py", "plat.py", "pluglink.py",
            "selfcheck.py", "setup.py", "taximap.py", "update.py", "updater.py", "wx.py", "xplink.py"]
 NEEDED = MODULES + ["index.html", "oans_route.lua", "Dispatcher.ico", "Dispatcher.png", "gates.json", os.path.join("globe", "labels.json"),
                     os.path.join("globe", "day_4k.jpg"), os.path.join("globe", "night_4k.jpg"),
@@ -168,7 +168,11 @@ def install(places=PLACES):
         if os.path.isdir(where) and not os.path.isfile(os.path.join(where, MARK)):
             raise Stop(f"The folder {where} exists already and was not made by this installer.\nMove it away, then start Install again.")
         print("Copying the program ...")
-        size = copy_tree(HERE, new)
+        try:
+            size = copy_tree(HERE, new)
+        except OSError as e:                           # disk full, a file blocked: nothing half-copied stays behind
+            shutil.rmtree(new, ignore_errors=True)
+            raise Stop(f"The program could not be copied ({e.strerror or e}). Check the free disk space, then start Install again.")
         with open(os.path.join(new, MARK), "w", encoding="utf-8") as f:
             f.write(f"{NAME} {VERSION}\nThis folder is replaced by updates and removed in Settings > Apps.\n")
         if os.path.isdir(where):                       # an update: the old one goes only when the new one is complete

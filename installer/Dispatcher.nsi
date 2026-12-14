@@ -182,6 +182,7 @@ Section "Dispatcher"
     DetailPrint "Not installed."
     Abort "Not installed."
   ${EndIf}
+  SetOutPath "$INSTDIR"            ; "Start Dispatcher now" starts it in its own folder, and the unpacked copy in TEMP can be removed
   SetDetailsPrint textonly
   DetailPrint "Done."
 SectionEnd

@@ -1,4 +1,4 @@
-DISPATCHER 1.0.1 for X-Plane 12 (Windows and Linux) - Canadian edition
+DISPATCHER 1.0.2 for X-Plane 12 (Windows and Linux) - Canadian edition
 
 Dispatch releases, SimBrief filing, flight following, company messages and a
 logbook. It runs on this computer only.
@@ -16,7 +16,7 @@ WHAT YOU NEED
 
 
 INSTALL ON WINDOWS
-1. Double-click Dispatcher-1.0.1-Setup.exe and click Install.
+1. Double-click Dispatcher-1.0.2-Setup.exe and click Install.
    If Windows shows "Windows protected your PC": this program is not signed.
    Click "More info", then "Run anyway", if you trust where you got it.
    (From the zip file instead: right-click it, "Extract All...", then
@@ -105,6 +105,9 @@ opens again. Windows and Linux alike. No old copy is left behind, and if
 anything goes wrong the old version stays and says why.
 Your logbook and settings stay. The plugin in X-Plane is updated by itself
 the next time X-Plane is closed. Not while airborne: update after landing.
+Every update is signed by the publisher and Dispatcher checks that signature
+before a click can install anything. Without it you only get a link to the
+release page.
 Switch: Settings, "Look for a new version once a day".
 
 REMOVE
@@ -123,6 +126,9 @@ Logbook, settings  %LOCALAPPDATA%\Dispatcher              ~/.local/share/Dispatc
 Logbook export     Documents\Dispatcher\logbook.csv       ~/Documents/Dispatcher/logbook.csv
                                                           (~/Dispatcher without a Documents folder)
 Crash reports      %LOCALAPPDATA%\Dispatcher\crash_logs   (Windows only)
+                   After an X-Plane crash Dispatcher copies X-Plane's logs and
+                   Windows' own crash record for X-Plane there, to help find the
+                   cause. Nothing is sent anywhere. Switch: Settings.
 
 
 IF SOMETHING DOES NOT WORK

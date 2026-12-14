@@ -36,7 +36,7 @@ XPLANE_DIR = os.path.join(os.environ.get("ProgramFiles(x86)") or r"C:\Program Fi
     os.path.join(os.path.expanduser("~"), ".steam", "steam", "steamapps", "common", "X-Plane 12")   # else xplink.detect
 import pilot  # noqa: E402  (who flies, where the files go)
 PILOT = pilot.Pilot(os.path.join(DATA_DIR, "pilot.json"), os.path.join(HERE, "pilot.local.json"), DATA_DIR)
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 CRASH_DIR = PILOT.crash_dir()                               # crash_watch.py writes only here
 # "Start from where I am": on the ground within POS_RADIUS_NM of a network station, that
 # station becomes the departure. False = old behaviour (the aircraft position is never read).
@@ -55,6 +55,25 @@ import selfcheck  # noqa: E402  (damaged data files, the program's own files, re
 if plat.WIN:
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+
+LOG_MAX = 2 * 1024 * 1024
+
+
+def log_trim():
+    """At start: a log over 2 MB keeps its newest half as the file, the rest goes (one old copy, never a pile)."""
+    try:
+        if os.path.getsize(LOG_FILE) <= LOG_MAX:
+            return
+        with open(LOG_FILE, "rb") as f:
+            f.seek(-LOG_MAX // 2, os.SEEK_END)
+            tail = f.read()
+        tail = tail[tail.find(b"\n") + 1:]
+        with open(LOG_FILE + ".tmp", "wb") as f:
+            f.write(tail)
+        os.replace(LOG_FILE + ".tmp", LOG_FILE)
+    except OSError:
+        pass
 
 
 def log(msg):
@@ -1491,6 +1510,9 @@ class _SimBriefOnly(urllib.request.HTTPRedirectHandler):
 SB_OPENER = urllib.request.build_opener(_SimBriefOnly)
 
 
+SB_MAX = 32 * 1024 * 1024       # an OFP with everything is a few MB
+
+
 def sb_fetch(url):
     """GET a SimBrief URL. Returns (status, body, headers). Raises ValueError for non-SimBrief."""
     t = urllib.parse.urlparse(url)
@@ -1499,9 +1521,12 @@ def sb_fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Dispatcher/1.0"})
     try:
         with SB_OPENER.open(req, timeout=20) as r:
-            return r.status, r.read(), r.headers
+            body = r.read(SB_MAX + 1)
+            if len(body) > SB_MAX:
+                raise OSError("SimBrief's answer is too large")
+            return r.status, body, r.headers
     except urllib.error.HTTPError as e:
-        return e.code, e.read() if e.fp else b"", e.headers
+        return e.code, e.read(SB_MAX) if e.fp else b"", e.headers
 
 
 # ── FMS plan for X-Plane ─────────────────────────────────────────────────────
@@ -1785,6 +1810,8 @@ def xp_status():
                                weather=_load_num(STATUS_XP.read_named("sim/weather/region/weather_source")))
         except Exception:
             out["state"] = "api_off" if process_running() else "not_running"
+            if out["state"] == "api_off":
+                out["version"] = xplink.log_version(d)     # an X-Plane too old for the web interface is named
         STATUS_CACHE.update(at=time.time(), v=out)
         return out
 
@@ -1836,6 +1863,7 @@ def doctor_view(ofp):
     fms = xplink.fms_route(XPLANE_DIR, f.get("dep"), f.get("dest")) if f else None
     q = doctor.run({
         "stale": own_files() != START_FILES, "dataOk": data_writable(), "data": DATA_DIR,
+        "windowFailed": bool(WINDOW_WHY[0]), "installed": os.path.isfile(os.path.join(HERE, "installed-by-setup.txt")),
         "dir": s["dir"], "dirOk": s["dirOk"], "found": None if s["dirOk"] else next(iter(SETTINGS.detect()), None),
         "state": s["state"], "version": s["version"], "port": XP_PORT,
         "otherPort": other_port() if s["state"] == "api_off" else None, "icao": s["icao"],
@@ -1845,11 +1873,13 @@ def doctor_view(ofp):
         "deskWhy": a.get("deskWhy"), "canLink": acars.LINK_OF.get(f.get("ac")) in xplink.CAN_LINK,
         "logonSaved": a.get("configured"), "callsignSrc": SETTINGS.v["callsignSrc"], "toliss": s["toliss"] is not None,
         "callsign": a.get("callsign"), "online": a.get("online"), "weather": s["weather"],
-        "files": FILES_CHECK, "repairs": list(selfcheck.REPAIRS), "win": plat.WIN})
+        "files": FILES_CHECK, "repairs": list(selfcheck.REPAIRS), "win": plat.WIN, "pluginWhy": REPAIR_WHY["plugin"]})
     return {"checks": q, "now": (doctor.first(q) or {}).get("id")}
 
 
 USER_REMOVED = "plugin_removed_by_user"        # in DATA_DIR: the plugin is not put back by itself
+WINDOW_WHY = [""]                              # Windows: its own window did not open and a browser window is used instead
+REPAIR_WHY = {"plugin": "", "oans": ""}        # why the last try did not work ("" = it did, or was not needed): shown in Set up
 REPAIR_FIRST_S, REPAIR_EVERY_S = 20, 60
 
 
@@ -1861,17 +1891,28 @@ def repair_once():
         st = xplink.plugin_state(xdir, PLUGIN_SRC)
         removed = os.path.exists(os.path.join(DATA_DIR, USER_REMOVED))
         if st == "old" or (st == "absent" and not removed):
-            why = xplink.plugin_install(xdir, PLUGIN_SRC, DATA_DIR)
-            selfcheck.note("Plugin", ("updated" if st == "old" else "installed") + " in X-Plane" if not why else f"not installed: {why}", log)
-            if not why:
+            why = re.sub(r"^Not (installed|removed): ", "", xplink.plugin_install(xdir, PLUGIN_SRC, DATA_DIR))
+            if not why:                                  # a repair that worked is on Troubleshoot's list of repairs
+                selfcheck.note("Plugin", ("updated" if st == "old" else "installed") + " in X-Plane", log)
                 done.append("plugin")
+            elif why != REPAIR_WHY["plugin"]:            # one that did not: said once in the log, shown in Set up and Troubleshoot
+                log(f"self-repair: Plugin: not installed: {why}")
+            REPAIR_WHY["plugin"] = why
+        elif st == "ok":
+            REPAIR_WHY["plugin"] = ""
     if xplink.is_xplane(xdir) and not process_running() and feature("oansRoute"):
+        failed = ""
         for d in oans.folders(xdir):                   # the airport-map plugin as delivered: add the taxi route
             if oans.state(d) == "plain":
                 why = oans.install(d)
-                selfcheck.note("Airport map", "ATC's taxi route added" if not why else f"taxi route not added: {why}", log)
                 if not why:
+                    selfcheck.note("Taxi route", "added to the aircraft's airport map", log)
                     done.append("oans")
+                else:
+                    failed = why
+        if failed and failed != REPAIR_WHY["oans"]:
+            log(f"self-repair: Airport map: taxi route not added: {failed}")
+        REPAIR_WHY["oans"] = failed
     if done:
         STATUS_CACHE["v"] = None
     return done
@@ -1892,7 +1933,8 @@ def setup_view():
             "simbrief": bool(sb.get("username") or sb.get("pilotId")),
             "hoppie": bool(a.get("configured")), "station": a.get("station"), "rxStation": a.get("rxStation"),
             "oans": [{"aircraft": o["aircraft"], "state": o["state"]} for o in oans.view(xdir)] if found else [],
-            "autoRepair": feature("autoRepair")}
+            "autoRepair": feature("autoRepair"), "pluginWhy": REPAIR_WHY["plugin"], "oansWhy": REPAIR_WHY["oans"],
+            "others": [d for d in SETTINGS.detect() if os.path.normcase(d) != os.path.normcase(xdir)][:3] if found else []}
 
 
 def repair_loop():
@@ -2089,7 +2131,8 @@ def wx_categories(ids):
 # Per-device view settings (text size, panel states, desk inputs) are never shared.
 STORAGE_FILE = "page_storage.json"
 STORAGE_HISTORY = "page_storage_history"
-STORAGE_KEEP = 300                      # timestamped copies kept (newest)
+STORAGE_KEEP = 20                       # newest timestamped copies kept
+STORAGE_DAYS = 14                       # and the last copy of each of the newest days: real backups, not 300 copies of this minute
 STORAGE_MAX_BYTES = 20_000_000
 STORAGE_FORMAT = 2
 TOMBSTONE_DAYS = 90
@@ -2178,7 +2221,11 @@ def _write_state(data_dir, state, now):
     with open(os.path.join(data_dir, STORAGE_HISTORY, f"page_storage-{stamp}.json"), "w", encoding="utf-8") as f:
         f.write(body)
     hist = sorted(n for n in os.listdir(os.path.join(data_dir, STORAGE_HISTORY)) if n.startswith("page_storage-"))
-    for n in hist[:-STORAGE_KEEP]:
+    days = {}
+    for n in hist:                                       # page_storage-YYYYMMDD-...: the last of each day
+        days[n[13:21]] = n
+    keep = set(hist[-STORAGE_KEEP:]) | {days[d] for d in sorted(days)[-STORAGE_DAYS:]}
+    for n in [x for x in hist if x not in keep]:
         try: os.remove(os.path.join(data_dir, STORAGE_HISTORY, n))
         except OSError: pass
 
@@ -2410,10 +2457,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # itself a days-old copy from its HTTP cache after index.html changed (2 Dec 2026).
     _no_store = False
 
+    server_version, sys_version = "Dispatcher", ""      # not the Python version
+
     def end_headers(self):
         if self._no_store:
             self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")          # a reply is only ever what its type says
+        self.send_header("X-Frame-Options", "DENY")                    # no web page can show Dispatcher inside itself
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         super().end_headers()
+
+    def _user_ok(self):
+        """Linux: changes are taken from this user's programs only (another user of the computer reaches 127.0.0.1 too)."""
+        return plat.WIN or plat.linux_peer_is_me(self.client_address[1])
 
     def log_message(self, *a):
         pass
@@ -2439,7 +2495,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         self._no_store = False                 # one handler serves several requests (keep-alive)
-        if not self._host_ok():
+        if not self._host_ok() or not self._user_ok():
             return self.send_error(403)
         q = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(q.query)
@@ -2578,7 +2634,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         q = urllib.parse.urlparse(self.path)
         port = self.server.server_address[1]
-        if not self._host_ok() or \
+        if not self._host_ok() or not self._user_ok() or \
            self.headers.get("Origin") not in (None, f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
             return self.send_error(403)
         try:
@@ -2728,6 +2784,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             return self.send_error(502, str(e)[:200])
         ctype = (hdr.get("Content-Type") if hdr else None) or "application/json"
+        if not re.match(r"(?i)\s*(application/(json|xml|octet-stream)|text/(xml|plain))\b", ctype):
+            ctype = "text/plain; charset=utf-8"           # data only: a page from elsewhere never runs at Dispatcher's address
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
@@ -3087,6 +3145,8 @@ def main():
         return
     browser = find_browser()
     os.makedirs(DATA_DIR, exist_ok=True)                  # first start on this PC: the log needs it already
+    plat.private_dir(DATA_DIR)
+    log_trim()
     if port_in_use() and not ours_on_port():
         who = plat.port_owner(PORT)
         log(f"port {PORT} is used by another program: {who or 'unknown'}")
@@ -3116,7 +3176,7 @@ def main():
     try:                                                  # X-Plane crash capture + session ledger
         if plat.WIN:                                      # it reads Windows' own crash records
             import crash_watch
-            crash_watch.start(XPLANE_DIR, CRASH_DIR, log, process_running)
+            crash_watch.start(XPLANE_DIR, CRASH_DIR, log, process_running, lambda: feature("crashWatch"))
     except Exception as e:                                # never let it stop Dispatcher
         log(f"crash watch not started: {e}")
     if OANS_ROUTE:                                        # ATC taxi route file for the ToLiss OANS plugin
@@ -3136,6 +3196,7 @@ def main():
                 return
             except Exception as e:
                 log(f"app window failed ({type(e).__name__}: {e}) - using Edge")
+                WINDOW_WHY[0] = "failed"
         else:
             log(f"app window not available ({why}) - using Edge")
     if "--updated" in sys.argv[1:] and window_still_open():  # the browser window of the old version reloads by itself

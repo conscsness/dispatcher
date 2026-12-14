@@ -6309,7 +6309,7 @@ function acPaint(s){
 /* the logbook release a telex block belongs to (header: callsign, flight, route, date) */
 function tlxRelInfo(rel){
   var R = (logbook || []).filter(function(x){ return ffId(x) === rel; })[0];
-  return R ? { cs:csOf(R), flt:'AC' + fltOf(R), dep:R.dep, dest:R.dest, t:R.std || R.stamp } : null;
+  return R ? { cs:csOf(R), flt:fltPrefix(csOf(R)) + fltOf(R), dep:R.dep, dest:R.dest, t:R.std || R.stamp } : null;
 }
 
 /* the guide shows one task at a time; the choice is kept */

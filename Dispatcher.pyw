@@ -1691,14 +1691,14 @@ def plugin_view():
                 "on": "Landed. Taxi to the stand.", "in": "Flight closed."}[snap["phase"]]
     plan = xplink.fms_route(XPLANE_DIR, f.get("dep"), f.get("dest")) if f.get("ac") in PLAN_TYPES else None
     gate = f.get("_gate")
-    return {"flt": f"AC{f.get('flt')}  {f.get('cs')}  {f.get('dep')} - {f.get('dest')}" if f else "",
+    return {"flt": f"{acars.fno(f)}  {f.get('cs')}  {f.get('dep')} - {f.get('dest')}" if f else "",
             "times": "\t".join((t.get(e) or {}).get("z") or "--:--" for e in ("out", "off", "on", "in")),
             "note": note, "gate": f"Stand {acars.clean(gate)}" if gate else "",
             "msg": msg["text"] if msg else "",
             "msgt": f"{msg['type']} {time.strftime('%H%MZ', time.gmtime(msg['created']))}" if msg else "",
             "ask": "1" if f and feature("deskAsk") else "0", "plan": plan["file"] if plan else "",
             # read by other plugins as dispatcher/flight/* (plugin/src/dispatcher.cpp)
-            "d_flt": f"AC{f.get('flt')}" if f else "", "d_cs": f.get("cs") or "", "d_dep": f.get("dep") or "",
+            "d_flt": acars.fno(f) if f else "", "d_cs": f.get("cs") or "", "d_dep": f.get("dep") or "",
             "d_dest": f.get("dest") or "", "d_alt": f.get("altn") or "", "d_ac": f.get("ac") or "",
             "d_stand": acars.clean(gate) if gate else "", "d_phase": snap["phase"] if f else ""}
 
@@ -1715,7 +1715,7 @@ def api_flight():
     snap = FOLLOW.snapshot()
     times = {e: (snap["times"].get(e) or {}).get("z") for e in ("out", "off", "on", "in")}
     gate = f.get("_gate")
-    return {"id": f["id"], "number": f"AC{f.get('flt')}", "callsign": f.get("cs"), "origin": f.get("dep"),
+    return {"id": f["id"], "number": acars.fno(f), "callsign": f.get("cs"), "origin": f.get("dep"),
             "destination": f.get("dest"), "alternate": f.get("altn"), "aircraft": f.get("ac"), "aircraftName": f.get("acName"),
             "passengers": f.get("pax"), "filed": bool(f.get("filed")), "scheduledOut": f.get("schedOut"),
             "phase": snap["phase"], "times": times, "stand": acars.clean(gate) if gate else None}

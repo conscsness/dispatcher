@@ -211,12 +211,19 @@ def m_between(la1, lo1, la2, lo2):
 LEG_KEYS = ("flt", "cs", "dep", "dest", "ac", "acName", "std", "blockMin", "pax", "cap")
 
 
+def fno(f):
+    """The flight number as the release shows it: the first two letters of its own callsign, then the number
+    (a release issued before the installation had its own airline code keeps the code it was issued with)."""
+    cs = str(f.get("cs") or "").upper()
+    return (cs[:2] if re.match(r"[A-Z]{3}", cs) else "") + str(f.get("flt") or "")
+
+
 def ac_text(f):
     return f.get("acName") or f.get("ac") or ""
 
 
 def telex_release(f, now):
-    R = row_head(f"AC{f['flt']} DISPATCH RELEASE") + row_text(zstamp(now))
+    R = row_head(f"{fno(f)} DISPATCH RELEASE") + row_text(zstamp(now))
     R += row_kv("CALLSIGN", f["cs"]) + row_text(f"{f['dep']}-{f['dest']}") + row_kv("ACFT", ac_text(f))
     if f.get("std"):
         R += row_kv("STD", hhmmz(f["std"]))
@@ -243,7 +250,7 @@ def reminder_rows():
 
 
 def telex_delay(f, std, etd, now):
-    R = row_head(f"AC{f['flt']} DELAY NOTICE") + row_text(zstamp(now)) + row_text(f"{f['dep']}-{f['dest']}")
+    R = row_head(f"{fno(f)} DELAY NOTICE") + row_text(zstamp(now)) + row_text(f"{f['dep']}-{f['dest']}")
     R += row_kv("STD", hhmmz(std)) + row_kv("OUT", "NIL") + row_kv("REVISED ETD", hhmmz(etd))
     R += row_text("ADVISE OPS IF UNABLE") + row_head("DSP OPS CTR YYZ")
     return "\n".join(R)
@@ -268,7 +275,7 @@ def connections(f):
 
 
 def telex_gate(f, gate, eta, now, cnx=None):
-    R = row_head(f"AC{f['flt']} ARRIVAL INFO") + row_text(zstamp(now))
+    R = row_head(f"{fno(f)} ARRIVAL INFO") + row_text(zstamp(now))
     R += row_kv("DEST", f["dest"]) + row_kv("ETA", hhmmz(eta)) + gate_rows(gate)
     if cnx:
         R += row_kv("CNX PAX", f"{cnx}/{f['pax']}")
@@ -279,7 +286,7 @@ def telex_gate(f, gate, eta, now, cnx=None):
 def telex_stand(f, atc, mine, occupied, now):
     """After landing: X-Plane ATC gave another gate than the company stand. `occupied` True adds
     the occupied row; False (free) or None (ATC's gate not in the stands index) leaves it out."""
-    R = row_head(f"AC{f['flt']} STAND CHANGE") + row_text(zstamp(now)) + row_kv("ATC GATE", atc)
+    R = row_head(f"{fno(f)} STAND CHANGE") + row_text(zstamp(now)) + row_kv("ATC GATE", atc)
     if occupied:
         R += row_text("ATC GATE OCCUPIED")
     R += row_kv("COMPANY STAND", mine) + row_text("TAXI TO COMPANY STAND") + row_head("DSP OPS CTR YYZ")
@@ -287,7 +294,7 @@ def telex_stand(f, atc, mine, occupied, now):
 
 
 def telex_wx(f, icao, role, s, old_cat, reasons, now):
-    R = row_head(f"AC{f['flt']} WX UPDATE") + row_text(zstamp(now))
+    R = row_head(f"{fno(f)} WX UPDATE") + row_text(zstamp(now))
     R += row_kv(role, icao) + row_kv("CAT", f"{s['cat']} (WAS {old_cat})" if old_cat and old_cat != s["cat"] else s["cat"])
     R += row_kv("WIND", wx.wind_str(s))
     for r in reasons:
@@ -299,7 +306,7 @@ def telex_wx(f, icao, role, s, old_cat, reasons, now):
 
 
 def telex_divert(f, reason, dest_s, altn, altn_s, now):
-    R = row_head(f"AC{f['flt']} DIVERSION ADVISORY") + row_text(zstamp(now))
+    R = row_head(f"{fno(f)} DIVERSION ADVISORY") + row_text(zstamp(now))
     R += row_kv("DEST", f["dest"]) + row_text(reason)
     if dest_s:
         R += row_text(wx.short(dest_s))
@@ -316,19 +323,19 @@ def telex_divert(f, reason, dest_s, altn, altn_s, now):
 
 
 def next_rows(n):
-    return (row_kv("FLT", f"AC{n['flt']}") + row_kv("CALLSIGN", n["cs"]) + row_text(f"{n['dep']}-{n['dest']}")
+    return (row_kv("FLT", fno(n)) + row_kv("CALLSIGN", n["cs"]) + row_text(f"{n['dep']}-{n['dest']}")
             + row_kv("ACFT", ac_text(n)) + row_kv("STD", hhmmz(n["std"])) + row_kv("BLOCK", hm(n["blockMin"]))
             + row_kv("PAX", f"{n['pax']}/{n['cap']}"))
 
 
 def telex_next(f, n, now):
-    R = row_head(f"AC{f['flt']} NEXT ASSIGNMENT") + row_text(zstamp(now)) + next_rows(n)
+    R = row_head(f"{fno(f)} NEXT ASSIGNMENT") + row_text(zstamp(now)) + next_rows(n)
     R += row_text("FILE VIA DISPATCHER") + row_head("DSP OPS CTR YYZ")
     return "\n".join(R)
 
 
 def telex_ack(f, code, rows, now, tail=None):
-    who = f"AC{f['flt']}" if f and f.get("flt") else STATION
+    who = fno(f) if f and f.get("flt") else STATION
     R = row_head(f"{who} ACK {code}") + row_text(zstamp(now)) + rows + row_head("DSP OPS CTR YYZ")
     if tail:
         R += wrap(tail, MCDU_W)

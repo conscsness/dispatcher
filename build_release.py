@@ -15,7 +15,7 @@ import hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, zi
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-import selfcheck, setup  # noqa: E402
+import selfcheck, setup, update  # noqa: E402
 
 EMBED = "python-3.13.17-embed-amd64.zip"         # python.org, Sigstore-verified (thomas@python.org) when downloaded
 SUMS = {
@@ -223,6 +223,27 @@ def main():
             if n.endswith((".zip", ".exe")):
                 f.write(f"{sha(open(os.path.join(out, n), 'rb').read())}  {n}\n")
     print(f"manifest: {len(m['files'])} files")
+    write_update_json(out)
+
+
+def write_update_json(out, notes=""):
+    """update.json for the repository, from the files just built. Push it only after the release with these files
+    is published: Dispatcher offers the update as soon as it reads this file."""
+    v = setup.VERSION
+    base = f"https://github.com/{update.REPO}/releases/download/v{v}/Dispatcher-{v}-"
+    def entry(kind):
+        p = os.path.join(out, f"Dispatcher-{v}-{kind}")
+        b = open(p, "rb").read()
+        return {"url": base + kind, "sha256": sha(b), "size": len(b)}
+    info = {"version": v, "notes": notes, "page": f"https://github.com/{update.REPO}/releases/tag/v{v}",
+            "packages": {"windows": entry("Windows.zip"), "linux": entry("Linux.zip")}}
+    if os.path.isfile(os.path.join(out, f"Dispatcher-{v}-Setup.exe")):
+        info["windows"] = {k: x for k, x in entry("Setup.exe").items() if k != "size"}    # 1.0.0 reads only this
+    assert update.clean(info, "0.0.1")["packages"].keys() == {"windows", "linux"}       # what Dispatcher will accept
+    with open(os.path.join(out, "update.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(info, f, indent=1)
+        f.write("\n")
+    print("update.json written (push it after the release is published)")
 
 
 if __name__ == "__main__":

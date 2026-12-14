@@ -36,7 +36,7 @@ XPLANE_DIR = os.path.join(os.environ.get("ProgramFiles(x86)") or r"C:\Program Fi
     os.path.join(os.path.expanduser("~"), ".steam", "steam", "steamapps", "common", "X-Plane 12")   # else xplink.detect
 import pilot  # noqa: E402  (who flies, where the files go)
 PILOT = pilot.Pilot(os.path.join(DATA_DIR, "pilot.json"), os.path.join(HERE, "pilot.local.json"), DATA_DIR)
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 CRASH_DIR = PILOT.crash_dir()                               # crash_watch.py writes only here
 # "Start from where I am": on the ground within POS_RADIUS_NM of a network station, that
 # station becomes the departure. False = old behaviour (the aircraft position is never read).
@@ -1845,7 +1845,7 @@ def doctor_view(ofp):
         "deskWhy": a.get("deskWhy"), "canLink": acars.LINK_OF.get(f.get("ac")) in xplink.CAN_LINK,
         "logonSaved": a.get("configured"), "callsignSrc": SETTINGS.v["callsignSrc"], "toliss": s["toliss"] is not None,
         "callsign": a.get("callsign"), "online": a.get("online"), "weather": s["weather"],
-        "files": FILES_CHECK, "repairs": list(selfcheck.REPAIRS), "update": UPDATES.view(), "win": plat.WIN})
+        "files": FILES_CHECK, "repairs": list(selfcheck.REPAIRS), "win": plat.WIN})
     return {"checks": q, "now": (doctor.first(q) or {}).get("id")}
 
 
@@ -1897,6 +1897,8 @@ def setup_view():
 
 def repair_loop():
     time.sleep(REPAIR_FIRST_S)
+    if UPDATES.view() is None:                            # the updater has ended by now: its unpacked package goes
+        update_cleanup()
     while True:
         try:
             UPDATES.look()
@@ -1910,25 +1912,116 @@ def repair_loop():
 UPDATES = update.Checker(VERSION, lambda: feature("updateCheck"), lambda m: log(m))
 
 
-def update_now():
-    """Windows: download the checked installer, start it, and close Dispatcher so it can replace the program."""
-    if not plat.WIN:
-        return "On Linux, download the new version from the release page."
-    path, why = UPDATES.fetch_setup(os.path.join(DATA_DIR, "update"))
-    if not path:
-        return why
-    log(f"update: starting {os.path.basename(path)}")
-    subprocess.Popen([path], cwd=os.path.dirname(path))
-    threading.Timer(1.5, lambda: os._exit(0)).start()          # the installer asks for Dispatcher to be closed
+UPDATE_DIR = os.path.join(DATA_DIR, "update")                 # the download and the unpacked package, only during an update
+UPDATE_RESULT = os.path.join(DATA_DIR, "update-result.json")  # written by updater.py, read once at the next start
+UPDATE_DONE = None                                            # that result, for the page to show once
+PAGE_SEEN = [0.0]                                             # when a page last asked /update (a browser window is open)
+
+
+def update_view():
+    return {"version": VERSION, "offer": UPDATES.view(), "result": UPDATE_DONE}
+
+
+def update_blocked():
+    """Why an update cannot start now, or ""."""
+    if FOLLOW.snapshot()["phase"] == "off":
+        return "You are airborne. Update after landing: Dispatcher closes for a few seconds."
+    if selfcheck.verify(HERE) is None:
+        return "This is a source copy (no manifest.json). Update it the way you got it (git pull)."
+    for d in (HERE, os.path.dirname(HERE)):
+        if not os.access(d, os.W_OK):
+            return f"Your user cannot change {d}. Download the new version from the release page."
     return ""
+
+
+def quit_for_update():
+    """Close like the window's own close button, so everything is saved; at most 8 s later the process ends."""
+    t = threading.Timer(8.0, lambda: os._exit(0))
+    t.daemon = True                                    # it ends the process only if something still holds it open
+    t.start()
+    try:
+        if APP_WIN is not None:
+            APP_WIN.close()
+            return
+    except Exception as e:
+        log(f"update: window not closed ({type(e).__name__})")
+    if OANS_ROUTE:
+        OANS.stop()
+    os._exit(0)
+
+
+def _update_job():
+    try:
+        stage = UPDATES.prepare(UPDATE_DIR, selfcheck.verify)
+        new = (UPDATES.view() or {}).get("version") or "?"
+        py = os.path.join(stage, "runtime", "pythonw.exe") if plat.WIN else sys.executable
+        if not os.path.isfile(py):
+            raise update.Stop("The package has no Python to install itself with.")
+        args = [py, os.path.join(stage, "updater.py"), "apply", HERE, DATA_DIR, str(os.getpid()), VERSION, new]
+        if plat.WIN:
+            subprocess.Popen(args, cwd=stage, close_fds=True, creationflags=0x00000008 | 0x00000200)
+        else:
+            env = {k: v for k, v in os.environ.items() if k not in ("LD_PRELOAD", "LD_LIBRARY_PATH")}
+            subprocess.Popen(args, cwd=stage, env=env, start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log(f"update: {VERSION} -> {new} handed over, closing")
+        UPDATES._state(state="restart")
+        threading.Timer(1.0, quit_for_update).start()   # the page shows "restarting" first
+    except Exception as e:
+        why = str(e) if isinstance(e, update.Stop) else f"It did not work ({type(e).__name__}: {e})."
+        log("update: not started: " + why)
+        UPDATES.failed(why)
+        shutil.rmtree(UPDATE_DIR, ignore_errors=True)
+
+
+def update_start():
+    """Starts the update in the background. "" or why not."""
+    why = update_blocked()
+    if why:
+        return why
+    v = UPDATES.view()
+    if not v:
+        return "No newer version is known."
+    if not v.get("oneClick"):
+        return "This version has no one-click update. Download it from the release page."
+    if v["job"]["state"] in ("start", "download", "check", "unpack", "handover", "restart"):
+        return ""
+    UPDATES._state(state="start", done=0, error="")
+    threading.Thread(target=_update_job, daemon=True).start()
+    return ""
+
+
+def update_cleanup():
+    """No downloads, unpacked packages or old program copies stay behind."""
+    shutil.rmtree(UPDATE_DIR, ignore_errors=True)
+    left = [HERE + ".update-old", HERE + ".update-new"]
+    if os.path.isfile(os.path.join(HERE, "installed-by-setup.txt")):   # the installer's own spare folders (setup.py)
+        left += [HERE + ".old", HERE + ".new"]
+    for d in left:
+        if os.path.isfile(os.path.join(d, "Dispatcher.pyw")):
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def update_result():
+    """What updater.py left for us, once."""
+    global UPDATE_DONE
+    try:
+        with open(UPDATE_RESULT, encoding="utf-8") as f:
+            r = json.load(f)
+        os.remove(UPDATE_RESULT)
+    except (OSError, ValueError):
+        return
+    if isinstance(r, dict) and time.time() - float(r.get("at") or 0) < 3600:
+        ok = bool(r.get("ok")) and r.get("to") == VERSION
+        UPDATE_DONE = {"ok": ok, "from": str(r.get("from") or ""), "to": str(r.get("to") or ""), "at": float(r.get("at") or 0),
+                       "why": "" if ok else str(r.get("why") or "The new version did not start.")[:300]}
+        log(f"update result: {UPDATE_DONE}")
 
 
 def doctor_fix(what):
     """Make one change from doctor.FIXES. "" or why not."""
     if what not in doctor.FIXES or what.startswith("page_") or ACARS is None:
         return "Unknown change"
-    if what == "update":
-        return update_now()
     err = ""
     if what == "dir":
         d = next(iter(SETTINGS.detect()), None)
@@ -2403,6 +2496,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(settings_view())
         if q.path == "/xp/fleet":                    # aircraft installed in X-Plane, read only
             return self.send_json({"types": FLEET.get(XPLANE_DIR) if xplink.is_xplane(XPLANE_DIR) else []})
+        if q.path == "/update":                      # the update chip, read only
+            PAGE_SEEN[0] = time.time()
+            return self.send_json(update_view())
         if q.path == "/setup":                       # Set up window, read only
             return self.send_json(setup_view())
         if q.path == "/doctor":                      # troubleshooter, read only
@@ -2528,6 +2624,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             FOLLOW.reset()
         elif q.path == "/ff/crew":                   # Change flight: the cockpit as it is now is the new start
             FOLLOW.crew_reset()
+        elif q.path == "/update/start":              # the update chip: download, check, install, restart
+            return self.send_json({"error": update_start()})
         elif q.path == "/doctor/fix":
             return self.send_json({"error": doctor_fix(str(data.get("id") or "") if isinstance(data, dict) else "")})
         elif q.path == "/ff/skipgate":
@@ -2796,7 +2894,7 @@ class AppApi:
     def open_external(self, url):
         """SimBrief opens in the default browser (WebView2 popups are not kept in the app)."""
         url = str(url or "")
-        if not SIMBRIEF_OPEN.match(url):
+        if not (SIMBRIEF_OPEN.match(url) or update.PAGE.match(url)):   # SimBrief, Hoppie, this program's release page
             return False
         import webbrowser
         return bool(webbrowser.open(url))
@@ -2908,7 +3006,7 @@ def ours_on_port():
     try:
         with urllib.request.urlopen(URL, timeout=5) as r:
             head = r.read(4096).decode("utf-8", "replace")
-        return bool(re.search(r"<title>\s*(AC|Flip) Dispatch", head, re.I))
+        return bool(re.search(r"<title>\s*(Dispatcher|(AC|Flip) Dispatch)", head, re.I))
     except (OSError, ValueError, http.client.HTTPException):
         return False
 
@@ -2966,6 +3064,18 @@ def focus_existing(timeout=8.0):
     return False
 
 
+def window_still_open():
+    """After an update in a browser window: is that window still there (it asks /update every few seconds)?"""
+    if plat.WIN and find_app_windows():
+        return True
+    end = time.time() + 12
+    while time.time() < end:
+        if time.time() - PAGE_SEEN[0] < 6:
+            return True
+        time.sleep(0.3)
+    return False
+
+
 def main():
     mutex, first = single_instance()
     if not first:
@@ -2993,7 +3103,8 @@ def main():
     ACARS = acars.Acars(XP, FOLLOW, DATA_DIR, XPLANE_DIR, log)
     ACARS.opts = lambda: SETTINGS.v
     start_api()
-    shutil.rmtree(os.path.join(DATA_DIR, "update"), ignore_errors=True)      # an installer downloaded for an earlier update
+    update_result()
+    update_cleanup()                                      # an earlier update's download and old copy
     threading.Thread(target=repair_loop, daemon=True).start()
     LINK.log, LINK.on_ask, LINK.on_plan = log, plugin_ask, plugin_plan
     LINK.on_inbox = lambda text: ACARS.external("X-PLANE", text)
@@ -3027,6 +3138,15 @@ def main():
                 log(f"app window failed ({type(e).__name__}: {e}) - using Edge")
         else:
             log(f"app window not available ({why}) - using Edge")
+    if "--updated" in sys.argv[1:] and window_still_open():  # the browser window of the old version reloads by itself
+        log("update: the open window came back")
+        while find_app_windows() if plat.WIN else time.time() - PAGE_SEEN[0] < 180:
+            time.sleep(2)
+        log("window closed, shutting down")
+        if OANS_ROUTE: OANS.stop()
+        server.shutdown()
+        release_instance(mutex)
+        return
     if not browser:
         open_url()
         threading.Event().wait()

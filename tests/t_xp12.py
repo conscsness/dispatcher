@@ -63,7 +63,7 @@ check("2 real weather: preset no, real yes, control pad no, plugin yes, unknown 
 # ── X-Plane folder: navigation data, version, plugin ──
 XP = os.path.join(TMP, "X-Plane 12")
 for q in ("Custom Data", "Resources/default data", "Resources/plugins"): os.makedirs(os.path.join(XP, q))
-open(os.path.join(XP, "X-Plane.exe"), "w").close()
+open(os.path.join(XP, xplink.plat.XP_EXE), "w").close()   # X-Plane.exe, or X-Plane-x86_64 on Linux
 open(os.path.join(XP, "Resources/default data/earth_fix.dat"), "w").write("I\n1200 Version - data cycle 2406, build 1\n")
 check("3 default navigation data", xplink.airac(XP), {"cycle": "2406", "custom": False})
 open(os.path.join(XP, "Custom Data/earth_fix.dat"), "w").write("I\n1200 Version - data cycle 2612, build 1\n"); check("3 Custom Data wins", xplink.airac(XP), {"cycle": "2612", "custom": True})
@@ -74,7 +74,7 @@ def build(t):
 check("3 plugin not built", (xplink.plugin_state(XP, SRC), xplink.plugin_install(XP, SRC, DATA)), ("none", "The plugin is not built"))
 build("1"); check("3 not installed, installed, again: nothing to do", (xplink.plugin_state(XP, SRC), xplink.plugin_install(XP, SRC, DATA), xplink.plugin_state(XP, SRC), xplink.plugin_install(XP, SRC, DATA), os.path.exists(os.path.join(DATA, "plugin_backup"))), ("absent", "", "ok", "", False))
 build("2"); check("3 update: the old one is kept", (xplink.plugin_state(XP, SRC), xplink.plugin_install(XP, SRC, DATA), xplink.plugin_state(XP, SRC), len(os.listdir(os.path.join(DATA, "plugin_backup")))), ("old", "", "ok", 1))
-check("3 removed, kept", (xplink.plugin_remove(XP, DATA), xplink.plugin_state(XP, SRC), len(os.listdir(os.path.join(DATA, "plugin_backup")))), ("", "absent", 2))
+check("3 removed, kept: only the newest copy, never a pile", (xplink.plugin_remove(XP, DATA), xplink.plugin_state(XP, SRC), len(os.listdir(os.path.join(DATA, "plugin_backup")))), ("", "absent", 1))
 check("3 not an X-Plane folder", xplink.plugin_install(TMP, SRC, DATA), "X-Plane folder not found")
 real = [os.path.isfile(os.path.join(APP, "plugin", "Dispatcher", *q)) for q in xplink.PLUGIN_FILES]; check("3 both systems are built", real, [True, True])
 

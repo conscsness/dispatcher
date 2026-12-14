@@ -11,7 +11,7 @@ st: "ok"    works
 A check that depends on a broken one before it is "wait", so there is always exactly one next thing to do.
 Nothing is changed here. FIXES lists the only changes the program may make, each one after a click.
 """
-FIXES = ("dir", "port", "plugin_on", "plugin_put", "boardHold", "mcduTx", "twoway", "link", "callsign", "update",
+FIXES = ("dir", "port", "plugin_on", "plugin_put", "boardHold", "mcduTx", "twoway", "link", "callsign",
          "page_ofp", "page_fms")          # page_*: done by the page itself
 NAMES = {"A333": "A330-300", "A321": "A321-200", "A21N": "A321XLR", "DH8D": "Q400"}
 SAME = ({"A321", "A21N"}, {"A333", "A330"})      # one X-Plane model stands for both
@@ -51,12 +51,6 @@ def run(c):
             ["Download Dispatcher again.", "Run Install from the new download. Your logbook and settings stay."])
     elif fc:
         add("files", "Program files", "ok", f"All present and unchanged (version {fc.get('version')})")
-    upd = c.get("update")
-    if upd:
-        add("update", "Update", "tip", f"Version {upd['version']} is available." + (f" {upd['notes']}" if upd.get("notes") else ""),
-            ["Close X-Plane.", "Click the button. Your logbook and settings stay."] if c.get("win") and upd.get("windows") else
-            ["Download the new version from the release page: " + upd["page"], "Install it the same way as before. Your logbook and settings stay."],
-            fix=("update", "Download and install") if c.get("win") and upd.get("windows") else None)
     rep = c.get("repairs") or []
     if rep:
         add("rep", "Repaired by itself", "ok", "; ".join(r["what"] + " " + r["say"] for r in rep[-3:]))

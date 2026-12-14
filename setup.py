@@ -15,11 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plat, xplink  # noqa: E402
 
-NAME, VERSION = "Dispatcher", "1.0.0"
+NAME, VERSION = "Dispatcher", "1.0.1"
 KEY = os.environ.get("ACD_SETUP_KEY") or r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Dispatcher"   # tests use another
 MARK = "installed-by-setup.txt"                        # only a folder with this file is ever removed
 MODULES = ["Dispatcher.pyw", "acars.py", "crash_watch.py", "doctor.py", "integrations.py", "oans.py", "pilot.py", "plat.py", "pluglink.py",
-           "selfcheck.py", "setup.py", "taximap.py", "update.py", "wx.py", "xplink.py"]
+           "selfcheck.py", "setup.py", "taximap.py", "update.py", "updater.py", "wx.py", "xplink.py"]
 NEEDED = MODULES + ["index.html", "oans_route.lua", "Dispatcher.ico", "Dispatcher.png", "gates.json", os.path.join("globe", "labels.json"),
                     os.path.join("globe", "day_4k.jpg"), os.path.join("globe", "night_4k.jpg"),
                     os.path.join("plugin", "Dispatcher", "win_x64", "Dispatcher.xpl"),
@@ -114,6 +114,17 @@ def copy_tree(src, dst):
     return n
 
 
+def rename(a, b, tries=10):
+    """os.rename, tried again for a few seconds: a virus scanner or Explorer may hold a file of a new folder briefly."""
+    for i in range(tries):
+        try:
+            return os.rename(a, b)
+        except OSError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.5)
+
+
 def target():
     return os.path.join(os.environ["LOCALAPPDATA"], "Programs", NAME)
 
@@ -162,14 +173,14 @@ def install(places=PLACES):
             f.write(f"{NAME} {VERSION}\nThis folder is replaced by updates and removed in Settings > Apps.\n")
         if os.path.isdir(where):                       # an update: the old one goes only when the new one is complete
             try:
-                os.rename(where, old)
+                rename(where, old)
             except OSError:
                 raise Stop("The installed Dispatcher is in use. Close it (and X-Plane), then start Install again.")
         try:
-            os.rename(new, where)
+            rename(new, where)
         except OSError as e:                           # the installed one comes back: never left without a program
             if os.path.isdir(old) and not os.path.isdir(where):
-                os.rename(old, where)
+                rename(old, where)
             raise Stop(f"The new version could not be put in place ({e.strerror or e}). The installed one was kept.")
         shutil.rmtree(old, ignore_errors=True)
     else:

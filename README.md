@@ -21,7 +21,7 @@ Users: see [README.txt](README.txt). Other programs and plugins: see [INTEGRATIO
 | `acars.py`, `wx.py` | company messages, Hoppie, weather |
 | `xplink.py`, `pluglink.py`, `taximap.py` | X-Plane: folders, plugin link, airports and ATC taxi routes |
 | `doctor.py`, `selfcheck.py` | troubleshooter, self-check and self-repair |
-| `update.py`, `update.json` | the daily update check (reads `update.json` from this repository) |
+| `update.py`, `updater.py`, `update.json` | the daily update check (reads `update.json` from this repository), the one-click update and the swap that puts it in place |
 | `integrations.py` | the open channel for other programs (`/api/v1`) |
 | `oans.py`, `oans_route.lua` | ATC's taxi route for the ToLiss OANS airport map |
 | `plugin/` | the X-Plane plugin (C++, built with zig for Windows and Linux) |

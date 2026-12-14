@@ -1,4 +1,4 @@
-DISPATCHER 1.0 for X-Plane 12 (Windows and Linux) - Canadian edition
+DISPATCHER 1.0.1 for X-Plane 12 (Windows and Linux) - Canadian edition
 
 Dispatch releases, SimBrief filing, flight following, company messages and a
 logbook. It runs on this computer only.
@@ -16,7 +16,7 @@ WHAT YOU NEED
 
 
 INSTALL ON WINDOWS
-1. Double-click Dispatcher-1.0.0-Setup.exe and click Install.
+1. Double-click Dispatcher-1.0.1-Setup.exe and click Install.
    If Windows shows "Windows protected your PC": this program is not signed.
    Click "More info", then "Run anyway", if you trust where you got it.
    (From the zip file instead: right-click it, "Extract All...", then
@@ -98,12 +98,14 @@ plugin is not put back until you click Install.
 
 UPDATE
 Once a day Dispatcher asks its own page on github.com whether a newer version
-is there. If so, TROUBLESHOOT shows "Update". On Windows one click downloads
-the new installer, checks it and starts it. On Linux it shows the release
-page: install the new zip file the same way as before.
-Your logbook and settings stay. The plugin in X-Plane is updated by itself.
+is there. If so, SOFTWARE UPDATE AVAILABLE shows beside the clock. Click it,
+then Update now: Dispatcher downloads the new version, checks every file,
+closes for a few seconds, puts the new version in place of the old one and
+opens again. Windows and Linux alike. No old copy is left behind, and if
+anything goes wrong the old version stays and says why.
+Your logbook and settings stay. The plugin in X-Plane is updated by itself
+the next time X-Plane is closed. Not while airborne: update after landing.
 Switch: Settings, "Look for a new version once a day".
-
 
 REMOVE
 Windows: Settings, Apps, Dispatcher, Uninstall. This also takes the plugin

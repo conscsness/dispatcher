@@ -398,6 +398,10 @@ def plugin_remove(xdir, data):
     try:
         os.makedirs(os.path.dirname(keep), exist_ok=True)
         shutil.move(dst, keep)
-        return ""
     except OSError as e:
         return "Not removed: " + (e.strerror or str(e))
+    root = os.path.dirname(keep)                       # only the one just taken out stays: no pile of old versions
+    for n in os.listdir(root):
+        if os.path.join(root, n) != keep:
+            shutil.rmtree(os.path.join(root, n), ignore_errors=True)
+    return ""

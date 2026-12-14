@@ -1532,6 +1532,22 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
 /* troubleshooter */
 .doc-n{min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;background:var(--red-hi);color:#fff;font-size:11px;line-height:1;font-weight:700}
 #docDlg,#suDlg{max-width:760px;font-size:13px}
+/* software update: the chip beside the clock and its window */
+.ofp-chip.upd-chip,.ofp-chip.upd-chip:hover{background:#e0a526;border-color:#e0a526}
+.ofp-chip.upd-chip:hover{background:#ecb53c;border-color:#ecb53c}
+.ofp-chip.upd-chip .k{color:#1c1c1c}
+.ofp-chip.upd-chip[hidden]{display:none}
+.upd-short{display:none}
+@media (max-width:1199px){ .upd-full{display:none} .upd-short{display:inline} }   /* narrow windows: the header keeps one row and the pilot line */
+html.tablet .ofp-chip.upd-chip{display:none}   /* the tablet inside X-Plane: the update is done in the window on the desktop */
+}
+#updDlg{max-width:560px;font-size:13px}
+#updDlg p{margin:0 0 10px;color:var(--ink)} #updDlg b{color:var(--bone)}
+.upd-ver{display:flex;align-items:baseline;gap:14px;margin:2px 0 12px} .upd-ver strong{font-size:22px;color:#e0a526;letter-spacing:.04em} .upd-ver span{color:var(--ink-dim)}
+.upd-bar{height:4px;background:var(--line-2);margin:10px 0 6px} .upd-bar i{display:block;height:100%;width:0;background:#e0a526;transition:width .3s}
+.upd-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px} .upd-act .btn{width:auto;padding:5px 16px}
+.upd-act .btn.go{background:#e0a526;border-color:#e0a526;color:#1c1c1c;font-weight:700} .upd-act .btn.go:hover:not(:disabled){background:#ecb53c;border-color:#ecb53c}
+.upd-bad{color:var(--red-txt)}
 .su-prog{display:flex;align-items:center;gap:12px;margin:2px 0 14px;color:var(--ink)} .su-prog span{white-space:nowrap}
 .su-bar{flex:1;height:4px;background:var(--line-2)} .su-bar i{display:block;height:100%;width:0;background:var(--ok,var(--sage));transition:width .3s}
 .su-grp{margin:16px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red-txt)} .su-grp:first-child{margin-top:0}
@@ -1672,6 +1688,7 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
         <div class="clock-lbl">Zulu time</div>
         <div class="clock" id="clock">--:--:--</div>
       </div>
+    <button type="button" class="ofp-chip upd-chip" id="updChip" aria-haspopup="dialog" title="A new version of Dispatcher is ready" hidden><span class="k upd-full">SOFTWARE UPDATE AVAILABLE</span><span class="k upd-short">UPDATE</span></button>
     <button type="button" class="ofp-chip" id="suChip" aria-haspopup="dialog" title="First steps: X-Plane, pilot, SimBrief, Hoppie"><span class="k">SET UP</span><span class="doc-n" id="suN" hidden></span></button>
     <button type="button" class="ofp-chip" id="docChip" aria-haspopup="dialog" title="Finds what is wrong and how to fix it"><span class="k">TROUBLESHOOT</span><span class="doc-n" id="docN" hidden></span></button>
     <div class="ofp-wrap" id="ofpWrap">
@@ -2012,6 +2029,10 @@ html.tm-wide.tm-crew #loadPanel .ld-fig{flex:1 1 0;min-height:0}
       <details class="src"><summary>Dash 8 Q400 (FlyJSim Q4XP) and any other aircraft</summary><div class="body"><p>These aircraft have no company datalink, so there is nothing to enter in the cockpit and no code is needed for them.</p><ol class="gd-st"><li><span>Read the messages in Dispatcher, under COMPANY ACARS.</span></li><li><span>Inside X-Plane: menu bar, Plugins, Dispatcher, Show or hide the window.</span></li><li><span>Ask operations with the buttons under the messages (weather, stand, next flight, delay).</span></li></ol></div></details>
     </section>
     <div id="suBody2" aria-live="polite"></div>
+  </dialog>
+  <dialog class="ld-dlg" id="updDlg" aria-labelledby="updHd">
+    <header><h2 id="updHd">Software update</h2><button type="button" class="ld-x" id="updClose">Close</button></header>
+    <div id="updBody" aria-live="polite"></div>
   </dialog>
   <dialog class="ld-dlg" id="docDlg" aria-labelledby="docHd">
     <header><h2 id="docHd">Troubleshoot</h2><button type="button" class="ld-x" id="docClose">Close</button></header>
@@ -9442,6 +9463,80 @@ $('suDlg').addEventListener('click', function(e){
   if (e.target === $('suDlg')) $('suDlg').close();
   else if (b && b.dataset.su){ $('suDlg').close(); $(b.dataset.su === 'pilot' ? 'pilotBtn' : 'ofpChip').click(); }
 });
+/* ── software update: the chip beside the clock ──
+   GET /update every 30 s (every second while it runs). Update now: the page's storage is saved first, then
+   Dispatcher downloads and checks the package, closes, is replaced and opens again; this page reloads itself
+   when the new version answers (a browser window), or the new window opens (the app window). */
+var UPD = { v:null, timer:null, busy:false, gone:0, from:'', loaded:'' };
+var UPD_RUN = ['start','download','check','unpack','handover','restart'];
+function updEsc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function updMB(n){ return (n / 1048576).toFixed(1); }
+function updOpen(u){ if (window.pywebview && window.pywebview.api && window.pywebview.api.open_external) window.pywebview.api.open_external(u); else window.open(u, '_blank', 'noopener'); }
+function updPaint(){
+  var v = UPD.v, o = v && v.offer, j = o && o.job, b = $('updBody'), h = '';
+  $('updChip').hidden = !o;
+  if (UPD.gone){
+    h = '<p>Installing version <b>' + updEsc(UPD.to) + '</b>. Dispatcher opens again in a few seconds.</p><div class="upd-bar"><i style="width:100%"></i></div>';
+  } else if (v && v.result && !o && $('updDlg').open){
+    h = v.result.ok ? '<div class="upd-ver"><strong>' + updEsc(v.version) + '</strong><span>was ' + updEsc(v.result.from) + '</span></div><p>Dispatcher is up to date. Your logbook and settings are as you left them.</p>'
+                    : '<p class="upd-bad">The update to ' + updEsc(v.result.to) + ' did not work: ' + updEsc(v.result.why) + '</p><p>Version ' + updEsc(v.version) + ' is still installed and works as before.</p>';
+  } else if (o){
+    var run = UPD_RUN.indexOf(j.state) >= 0;
+    h = '<div class="upd-ver"><strong>' + updEsc(o.version) + '</strong><span>you have ' + updEsc(v.version) + '</span></div>' + (o.notes ? '<p>' + updEsc(o.notes) + '</p>' : '');
+    if (j.state === 'download') h += '<p>Downloading' + (j.size ? ' ' + updMB(j.done) + ' of ' + updMB(j.size) + ' MB' : '') + '</p><div class="upd-bar"><i style="width:' + (j.size ? Math.min(100, 100 * j.done / j.size) : 5) + '%"></i></div>';
+    else if (j.state === 'start') h += '<p>Starting the download</p><div class="upd-bar"><i></i></div>';
+    else if (j.state === 'check' || j.state === 'unpack') h += '<p>Checking every file of the download</p><div class="upd-bar"><i style="width:100%"></i></div>';
+    else if (j.state === 'handover' || j.state === 'restart') h += '<p>Installing. Dispatcher closes and opens again in a few seconds.</p><div class="upd-bar"><i style="width:100%"></i></div>';
+    else {
+      if (j.state === 'failed') h += '<p class="upd-bad">' + updEsc(j.error) + '</p>';
+      else if (v.result && !v.result.ok) h += '<p class="upd-bad">The last try did not work: ' + updEsc(v.result.why) + ' Version ' + updEsc(v.version) + ' is still installed.</p>';
+      h += o.oneClick ? '<p>Dispatcher downloads it, checks every file, closes for a few seconds and opens again as version ' + updEsc(o.version) + '. Your logbook and settings stay. Nothing else on your computer is changed.</p>'
+                      : '<p>Download it from the release page and install it the same way as before. Your logbook and settings stay.</p>';
+    }
+    h += '<div class="upd-act">' + (o.oneClick && !run ? '<button type="button" class="btn go" data-upd="go">' + (j.state === 'failed' ? 'Try again' : 'Update now') + '</button>' : '') +
+         '<button type="button" class="btn ghost" data-upd="page"' + (run ? ' disabled' : '') + '>What’s new</button></div>';
+  } else {
+    h = '<p>Dispatcher ' + updEsc(v ? v.version : '') + ' is the newest version.</p>';
+  }
+  if (b.innerHTML !== h) b.innerHTML = h;
+}
+function updLook(){
+  clearTimeout(UPD.timer);
+  return fetch('/update', { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(v){
+    if (!UPD.loaded) UPD.loaded = v.version;          /* the version this page came with */
+    if (v.version !== UPD.loaded || (UPD.gone && (v.result || Date.now() - UPD.gone > 120000))){ location.reload(); return; }
+    UPD.v = v;
+    var r = v.result, key = r ? r.from + '>' + r.to + '@' + r.at : '';
+    if (r && localStorage.getItem('dsp.updShown') !== key){ localStorage.setItem('dsp.updShown', key); if (!$('updDlg').open) $('updDlg').showModal(); }
+    if (v.offer && v.offer.job.state === 'restart'){ UPD.gone = Date.now(); UPD.to = v.offer.version; UPD.from = v.version; }
+    updPaint();
+  }).catch(function(){ if (UPD.gone) updPaint(); }).then(function(){
+    var j = UPD.v && UPD.v.offer && UPD.v.offer.job, fast = UPD.gone || (j && UPD_RUN.indexOf(j.state) >= 0);
+    UPD.timer = setTimeout(updLook, fast ? 1000 : 30000);
+  });
+}
+function updGo(){
+  if (UPD.busy) return;
+  UPD.busy = true;
+  var S = window.AC_STORAGE, t0 = Date.now();
+  if (S && S.syncNow) S.syncNow();
+  (function wait(){                                  /* the page's storage is on disk before anything closes */
+    if (S && S.busy && Date.now() - t0 < 4000) return setTimeout(wait, 100);
+    fetch('/update/start', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{}' })
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if (r.error && UPD.v && UPD.v.offer){ UPD.v.offer.job = { state:'failed', error:r.error }; updPaint(); } })
+      .catch(function(){}).then(function(){ UPD.busy = false; updLook(); });
+  })();
+}
+$('updChip').addEventListener('click', function(){ $('updDlg').showModal(); updPaint(); updLook(); });
+$('updClose').addEventListener('click', function(){ $('updDlg').close(); });
+$('updDlg').addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if (e.target === $('updDlg')) $('updDlg').close();
+  else if (b && b.dataset.upd === 'go') updGo();
+  else if (b && b.dataset.upd === 'page' && UPD.v && UPD.v.offer) updOpen(UPD.v.offer.page);
+});
+updLook();
 $('suHopGet').addEventListener('click', function(){
   var u = 'https://www.hoppie.nl/acars/system/register.html';
   if (window.pywebview && window.pywebview.api && window.pywebview.api.open_external) window.pywebview.api.open_external(u); else window.open(u, '_blank', 'noopener');
